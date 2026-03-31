@@ -563,74 +563,229 @@ Comece hoje. Com o que você tem. Onde você está.`,
 </div>`;
   }
 
-  /* ── Step 5: YouTube ─────────────────────────────────── */
+  /* ── Step 5: SEO & GEO ──────────────────────────────── */
   function renderStep5() {
-    const channels = window.DFData.channels;
-    const autoTitle = state.topic || 'Título do Vídeo';
-    if (!state.ytTitle) state.ytTitle = autoTitle;
-
     return `
 <div class="step-section">
   <div class="step-head">
-    <h2 class="step-title">Configurar <span class="grad-text">YouTube</span></h2>
-    <p class="step-sub">Defina as configurações de publicação</p>
+    <h2 class="step-title">SEO & <span class="grad-text">GEO</span></h2>
+    <p class="step-sub">Otimize para buscadores tradicionais e motores de IA</p>
   </div>
 
-  <div class="yt-form">
-    <div class="field-group">
-      <label class="field-label">Título do Vídeo</label>
-      <input type="text" class="df-input" id="yt-title" value="${state.ytTitle}" maxlength="100" placeholder="Título otimizado para SEO...">
-      <span class="field-hint" id="title-count">${state.ytTitle.length}/100 caracteres</span>
-    </div>
+  <div class="tab5-nav">
+    <button class="tab5-btn ${state.activeTab5 === 'seo' ? 'tab5-active' : ''}" data-tab5="seo">📊 SEO por Plataforma</button>
+    <button class="tab5-btn ${state.activeTab5 === 'geo' ? 'tab5-active' : ''}" data-tab5="geo">🌐 GEO para IAs</button>
+    <button class="tab5-btn ${state.activeTab5 === 'thumb' ? 'tab5-active' : ''}" data-tab5="thumb">🖼️ Thumbnail</button>
+  </div>
 
+  ${state.activeTab5 === 'seo'   ? renderTab5Seo()   : ''}
+  ${state.activeTab5 === 'geo'   ? renderTab5Geo()   : ''}
+  ${state.activeTab5 === 'thumb' ? renderTab5Thumb() : ''}
+</div>`;
+  }
+
+  function renderTab5Seo() {
+    const platforms = [
+      { id:'youtube',   icon:'▶', label:'YouTube',   color:'#ef4444' },
+      { id:'instagram', icon:'📷', label:'Instagram', color:'#a855f7' },
+      { id:'tiktok',    icon:'♪',  label:'TikTok',    color:'#ec4899' },
+      { id:'linkedin',  icon:'💼', label:'LinkedIn',  color:'#3b82f6' },
+      { id:'facebook',  icon:'👤', label:'Facebook',  color:'#60a5fa' },
+    ];
+    const score = calcSeoScore();
+    const p = state.platforms[state.activePlatform];
+
+    return `
+<div class="seo-score-bar">
+  <div class="seo-score-left">
+    <span class="seo-score-label">Score SEO Global</span>
+    <div class="seo-bar-track"><div class="seo-bar-fill" style="width:${score}%"></div></div>
+  </div>
+  <span class="seo-score-num">${score}/100</span>
+</div>
+
+<button class="btn btn-primary btn-sm seo-gen-all" id="btn-seo-gen-all">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+  ✦ Gerar todos os campos com IA
+</button>
+
+<div class="platform-tabs">
+  ${platforms.map(pl => `
+    <button class="platform-tab ${state.activePlatform === pl.id ? 'ptab-active' : ''}"
+            data-platform="${pl.id}" style="--ptab-color:${pl.color}">
+      ${pl.icon} ${pl.label}
+    </button>`).join('')}
+</div>
+
+<div class="platform-fields">
+  ${state.activePlatform === 'youtube' ? `
+    <div class="field-group">
+      <div class="field-label-row">
+        <label class="field-label">Título</label>
+        <span class="char-count">${(p.title||'').length}/100</span>
+      </div>
+      <input type="text" class="df-input" id="seo-title" value="${(p.title||'').replace(/"/g,'&quot;')}" maxlength="100" placeholder="Título otimizado para SEO...">
+    </div>
     <div class="field-group">
       <label class="field-label">Descrição</label>
-      <textarea class="df-textarea" id="yt-desc" rows="4" placeholder="Descrição detalhada do vídeo com palavras-chave...">${state.ytDesc}</textarea>
+      <textarea class="df-textarea" id="seo-desc" rows="4" placeholder="Descrição com keywords..."></textarea>
     </div>
-
     <div class="field-group">
       <label class="field-label">Tags</label>
       <div class="tags-input-wrap" id="tags-wrap">
-        ${state.ytTags.map(t => `<span class="tag-chip">${t}<button class="tag-remove" data-tag="${t}">×</button></span>`).join('')}
-        <input type="text" class="tags-input" id="tag-input" placeholder="Digite e pressione Enter...">
+        ${(p.tags||[]).map(t => `<span class="tag-chip">${t}<button class="tag-remove" data-tag="${t}">×</button></span>`).join('')}
+        <input type="text" class="tags-input" id="tag-input" placeholder="Enter para adicionar...">
       </div>
     </div>
-
-    <div class="yt-row-2">
-      <div class="field-group">
-        <label class="field-label">Canal</label>
-        <select class="df-select" id="yt-channel">
-          ${channels.map(c => `<option value="${c.id}" ${state.ytChannel === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}
-        </select>
-      </div>
-      <div class="field-group">
-        <label class="field-label">Visibilidade</label>
-        <select class="df-select" id="yt-visibility">
-          <option value="public"   ${state.ytVisibility === 'public'   ? 'selected' : ''}>🌍 Público</option>
-          <option value="unlisted" ${state.ytVisibility === 'unlisted' ? 'selected' : ''}>🔗 Não listado</option>
-          <option value="private"  ${state.ytVisibility === 'private'  ? 'selected' : ''}>🔒 Privado</option>
-        </select>
-      </div>
-    </div>
-
+  ` : `
     <div class="field-group">
-      <label class="field-label">Quando publicar?</label>
-      <div class="publish-options">
-        <label class="publish-opt ${state.ytSchedule === 'now' ? 'opt-active' : ''}">
-          <input type="radio" name="schedule" value="now" ${state.ytSchedule === 'now' ? 'checked' : ''}> Publicar agora
-        </label>
-        <label class="publish-opt ${state.ytSchedule === 'schedule' ? 'opt-active' : ''}">
-          <input type="radio" name="schedule" value="schedule" ${state.ytSchedule === 'schedule' ? 'checked' : ''}> Agendar
-        </label>
+      <div class="field-label-row">
+        <label class="field-label">${['instagram','tiktok'].includes(state.activePlatform) ? 'Caption' : 'Título'}</label>
+        <span class="char-count">${(p.title||p.caption||'').length}/${['instagram','tiktok'].includes(state.activePlatform) ? 2200 : 200}</span>
       </div>
-      <div id="schedule-fields" style="${state.ytSchedule === 'schedule' ? '' : 'display:none'}">
-        <div class="yt-row-2" style="margin-top:10px">
-          <input type="date" class="df-input" id="yt-date" value="${state.ytDate}">
-          <input type="time" class="df-input" id="yt-time" value="${state.ytTime}">
-        </div>
+      <textarea class="df-textarea" id="seo-caption" rows="3" placeholder="Texto para ${state.activePlatform}..."></textarea>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Hashtags</label>
+      <div class="tags-input-wrap" id="tags-wrap">
+        ${(p.hashtags||p.tags||[]).map(t => `<span class="tag-chip">#${t}<button class="tag-remove" data-tag="${t}">×</button></span>`).join('')}
+        <input type="text" class="tags-input" id="tag-input" placeholder="sem o # — Enter para adicionar...">
       </div>
     </div>
+  `}
+</div>
+
+<div class="yt-row-2" style="margin-top:16px">
+  <div class="field-group">
+    <label class="field-label">Canal</label>
+    <select class="df-select" id="yt-channel">
+      ${(window.DFData.channels||[]).map(c => `<option value="${c.id}" ${state.ytChannel === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}
+    </select>
   </div>
+  <div class="field-group">
+    <label class="field-label">Visibilidade</label>
+    <select class="df-select" id="yt-visibility">
+      <option value="public" ${state.ytVisibility==='public'?'selected':''}>🌍 Público</option>
+      <option value="unlisted" ${state.ytVisibility==='unlisted'?'selected':''}>🔗 Não listado</option>
+      <option value="private" ${state.ytVisibility==='private'?'selected':''}>🔒 Privado</option>
+    </select>
+  </div>
+</div>`;
+  }
+
+  function calcSeoScore() {
+    let score = 0;
+    const yt = state.platforms.youtube;
+    if ((yt.title||'').length > 30)  score += 25;
+    if ((yt.title||'').length > 50)  score += 10;
+    if ((yt.desc||'').length > 100)  score += 20;
+    if ((yt.desc||'').length > 300)  score += 10;
+    if ((yt.tags||[]).length >= 5)   score += 15;
+    if ((yt.tags||[]).length >= 10)  score += 10;
+    if (state.platforms.instagram.caption) score += 5;
+    if (state.platforms.tiktok.caption)    score += 5;
+    return Math.min(score, 100);
+  }
+
+  function renderTab5Geo() {
+    const engines = window.DFData.geoEngines || [];
+    return `
+<div class="geo-section">
+  <label class="field-label">Motores de Busca IA Alvo</label>
+  <div class="geo-engines">
+    ${engines.map(eng => `
+      <button class="geo-engine-btn ${state.geoEngines.includes(eng.id) ? 'geo-engine-active' : ''}" data-engine="${eng.id}">
+        ${state.geoEngines.includes(eng.id) ? '✓' : '○'} ${eng.label}
+      </button>`).join('')}
+  </div>
+</div>
+
+<div class="geo-section">
+  <label class="field-label">GEO Local (opcional)</label>
+  <input type="text" class="df-input" id="geo-target" value="${state.geoTarget}" placeholder="Ex: São Paulo, Brasil">
+</div>
+
+<button class="btn btn-primary btn-sm" id="btn-geo-gen" style="margin-bottom:16px">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+  ✦ Gerar GEO completo com IA
+</button>
+
+<div class="geo-section">
+  <label class="field-label">Entidades Semânticas <span class="badge-ai">✦ IA</span></label>
+  <div class="geo-entities">
+    ${state.geoEntities.length
+      ? state.geoEntities.map(ent => `<span class="entity-chip">${ent}</span>`).join('')
+      : '<span class="field-hint">Clique em "Gerar GEO" para extrair entidades do roteiro</span>'}
+  </div>
+</div>
+
+<div class="geo-section">
+  <label class="field-label">Pares Q&amp;A para Snippets <span class="badge-ai">✦ IA</span></label>
+  <div class="geo-qa-list">
+    ${state.geoQA.length
+      ? state.geoQA.map((qa) => `
+          <div class="qa-item">
+            <div class="qa-q">❓ ${qa.q}</div>
+            <div class="qa-a">${qa.a}</div>
+          </div>`).join('')
+      : '<span class="field-hint">Clique em "Gerar GEO" para criar os pares Q&amp;A</span>'}
+  </div>
+</div>
+
+<div class="geo-section">
+  <label class="field-label">Fatos Citáveis <span class="badge-ai">✦ IA</span></label>
+  <div class="geo-facts-list">
+    ${state.geoFacts.length
+      ? state.geoFacts.map(f => `<div class="fact-item">📌 ${f}</div>`).join('')
+      : '<span class="field-hint">Clique em "Gerar GEO" para extrair fatos citáveis</span>'}
+  </div>
+</div>
+
+<div class="geo-section">
+  <label class="field-label">Schema VideoObject (JSON-LD) <span class="badge-ai">✦ Auto</span></label>
+  <textarea class="df-textarea df-mono" id="geo-schema" rows="4" readonly></textarea>
+</div>`;
+  }
+
+  function renderTab5Thumb() {
+    const providers = window.DFData.aiThumbProviders || [];
+    return `
+<div class="geo-section">
+  <label class="field-label">Modo de Geração</label>
+  <div class="ia-thumb-grid" style="margin-top:6px">
+    ${providers.map(p => `
+      <div class="ia-thumb-card ${state.aiThumbProvider === p.id ? 'ia-selected' : ''}" data-thumb-provider="${p.id}">
+        <span class="ia-icon">${p.icon}</span>
+        <span class="ia-name">${p.label}</span>
+        ${p.id === 'canvas' ? '<span class="nav-badge">Offline</span>' : ''}
+      </div>`).join('')}
+  </div>
+</div>
+
+<div class="geo-section">
+  <div class="field-label-row">
+    <label class="field-label">Prompt da Thumbnail</label>
+    ${state.thumbPrompt ? '<span class="badge-ai">✦ Gerado pelo GEO</span>' : ''}
+  </div>
+  <textarea class="df-textarea" id="thumb-prompt" rows="3"
+    placeholder="Descreva a thumbnail em inglês para melhor resultado..."></textarea>
+</div>
+
+<div style="display:flex;gap:8px;margin-bottom:14px">
+  <button class="btn btn-primary" id="btn-gen-thumb" style="flex:1">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    ✦ Gerar Thumbnail
+  </button>
+  <label class="btn btn-ghost" style="cursor:pointer">
+    Upload Manual
+    <input type="file" accept="image/*" id="thumb-upload" style="display:none">
+  </label>
+</div>
+
+<div class="thumb-preview" id="thumb-preview">
+  ${state.thumbUrl
+    ? `<img src="${state.thumbUrl}" alt="Thumbnail" style="width:100%;border-radius:8px;border:1px solid var(--border)">`
+    : '<span class="field-hint">Preview da thumbnail aparece aqui após geração</span>'}
 </div>`;
   }
 
@@ -747,6 +902,25 @@ Comece hoje. Com o que você tem. Onde você está.`,
     const tab4 = e.target.closest('[data-tab4]');
     if (tab4) { state.activeTab4 = tab4.dataset.tab4; refreshContent(); return; }
 
+    // Tab5
+    const tab5 = e.target.closest('[data-tab5]');
+    if (tab5) { state.activeTab5 = tab5.dataset.tab5; refreshContent(); return; }
+
+    const ptab = e.target.closest('[data-platform]');
+    if (ptab) { state.activePlatform = ptab.dataset.platform; refreshContent(); return; }
+
+    if (e.target.closest('#btn-seo-gen-all')) { generateAllSeo(); return; }
+
+    const eng = e.target.closest('[data-engine]');
+    if (eng) {
+      const id = eng.dataset.engine;
+      if (state.geoEngines.includes(id)) state.geoEngines = state.geoEngines.filter(x => x !== id);
+      else state.geoEngines.push(id);
+      refreshContent(); return;
+    }
+    if (e.target.closest('#btn-geo-gen')) { generateGeo(); return; }
+    if (e.target.closest('#btn-gen-thumb')) { generateThumbnailImg(); return; }
+
     // Voz
     const vc = e.target.closest('.voice-card');
     if (vc) { state.voice = vc.dataset.voice; refreshContent(); return; }
@@ -803,6 +977,18 @@ Comece hoje. Com o que você tem. Onde você está.`,
     if (e.target.id === 'yt-date')  state.ytDate    = e.target.value;
     if (e.target.id === 'yt-time')  state.ytTime    = e.target.value;
     if (e.target.id === 'tag-input' && e.key === 'Enter') addTag(e.target.value.trim());
+    if (e.target.id === 'seo-title') {
+      state.platforms[state.activePlatform].title = e.target.value;
+      const c = e.target.parentElement.querySelector('.char-count');
+      if (c) c.textContent = `${e.target.value.length}/100`;
+    }
+    if (e.target.id === 'seo-desc')    state.platforms[state.activePlatform].desc = e.target.value;
+    if (e.target.id === 'seo-caption') {
+      const p = state.platforms[state.activePlatform];
+      if ('caption' in p) p.caption = e.target.value; else p.title = e.target.value;
+    }
+    if (e.target.id === 'geo-target') state.geoTarget = e.target.value;
+    if (e.target.id === 'thumb-prompt') state.thumbPrompt = e.target.value;
   }
 
   function handleChange(e) {
@@ -818,6 +1004,12 @@ Comece hoje. Com o que você tem. Onde você está.`,
       state.ytSchedule = e.target.value;
       const sf = document.getElementById('schedule-fields');
       if (sf) sf.style.display = state.ytSchedule === 'schedule' ? '' : 'none';
+    }
+    if (e.target.id === 'thumb-upload' && e.target.files[0]) {
+      const url = URL.createObjectURL(e.target.files[0]);
+      state.thumbUrl = url;
+      const prev = document.getElementById('thumb-preview');
+      if (prev) prev.innerHTML = `<img src="${url}" alt="Thumbnail" style="width:100%;border-radius:8px">`;
     }
   }
 
@@ -838,11 +1030,24 @@ Comece hoje. Com o que você tem. Onde você está.`,
     if (ta && state.scriptGenerated) ta.value = state.script;
   }
 
+  function setTabTextareas() {
+    const p = state.platforms[state.activePlatform];
+    const seoDesc = document.getElementById('seo-desc');
+    if (seoDesc) seoDesc.value = p.desc || '';
+    const seoCaption = document.getElementById('seo-caption');
+    if (seoCaption) seoCaption.value = p.caption || p.title || '';
+    const thumbPrompt = document.getElementById('thumb-prompt');
+    if (thumbPrompt) thumbPrompt.value = state.thumbPrompt || '';
+    const geoSchema = document.getElementById('geo-schema');
+    if (geoSchema) geoSchema.value = state.geoSchema || '';
+  }
+
   function refreshContent() {
     const c = document.getElementById('wizard-content');
     if (!c) return;
     c.innerHTML = renderStep(state.step);
     setScriptTextarea();
+    setTabTextareas();
   }
 
   function fullRefresh() {
@@ -854,6 +1059,7 @@ Comece hoje. Com o que você tem. Onde você está.`,
         ${renderNavigation()}
       </div>`;
     setScriptTextarea();
+    setTabTextareas();
   }
 
   function collectStep() {
@@ -987,6 +1193,121 @@ Comece hoje. Com o que você tem. Onde você está.`,
       window.toast('Erro ao melhorar roteiro: ' + err.message, 'error');
     } finally {
       if (btn) btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> ✦ Melhorar';
+    }
+  }
+
+  async function generateAllSeo() {
+    const btn = document.getElementById('btn-seo-gen-all');
+    if (btn) { btn.disabled = true; btn.textContent = '✦ Gerando...'; }
+    try {
+      const prompt = `Você é especialista em SEO para redes sociais. Com base no roteiro abaixo sobre "${state.topic}" (nicho: ${state.niche}), gere metadados otimizados.
+
+Retorne APENAS um JSON válido com esta estrutura exata:
+{
+  "youtube": { "title": "...", "desc": "...", "tags": ["tag1","tag2",...] },
+  "instagram": { "caption": "...", "hashtags": ["hashtag1",...] },
+  "tiktok": { "caption": "...", "hashtags": ["hashtag1",...] },
+  "linkedin": { "title": "...", "desc": "..." },
+  "facebook": { "title": "...", "desc": "..." }
+}
+
+Regras: YouTube título max 100 chars, descrição com keywords no início, mínimo 10 tags.
+Instagram/TikTok: caption engajante + 20-30 hashtags relevantes.
+
+Roteiro:
+${state.script.slice(0, 1500)}`;
+
+      const raw = await window.DFAi.callLLM(state.aiSeoLLM, prompt);
+      const jsonMatch = raw.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) throw new Error('Resposta não contém JSON válido');
+      const data = JSON.parse(jsonMatch[0]);
+
+      if (data.youtube)   Object.assign(state.platforms.youtube,   data.youtube);
+      if (data.instagram) Object.assign(state.platforms.instagram, data.instagram);
+      if (data.tiktok)    Object.assign(state.platforms.tiktok,    data.tiktok);
+      if (data.linkedin)  Object.assign(state.platforms.linkedin,  data.linkedin);
+      if (data.facebook)  Object.assign(state.platforms.facebook,  data.facebook);
+
+      state.ytTitle = state.platforms.youtube.title;
+      state.ytDesc  = state.platforms.youtube.desc;
+      state.ytTags  = state.platforms.youtube.tags;
+
+      refreshContent();
+      window.toast('Metadados SEO gerados para todas as plataformas!', 'success');
+    } catch (err) {
+      window.toast('Erro ao gerar SEO: ' + err.message, 'error');
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> ✦ Gerar todos os campos com IA'; }
+    }
+  }
+
+  async function generateGeo() {
+    const btn = document.getElementById('btn-geo-gen');
+    if (btn) { btn.disabled = true; btn.textContent = 'Gerando...'; }
+    try {
+      const geoStr = state.geoTarget ? ` Foco geográfico: ${state.geoTarget}.` : '';
+      const prompt = `Analise o roteiro de vídeo abaixo e retorne APENAS um JSON com esta estrutura:
+{
+  "entities": ["entidade1", "entidade2", ...],
+  "qa": [{"q": "pergunta", "a": "resposta curta"}, ...],
+  "facts": ["fato citável 1", "fato citável 2", ...],
+  "thumbPrompt": "prompt em inglês para gerar thumbnail no estilo YouTube, alta qualidade, 1280x720"
+}
+
+Regras: 5-8 entidades semânticas. 3-5 pares Q&A. 3-5 fatos/estatísticas. Thumb prompt em inglês detalhado.${geoStr}
+
+Roteiro: ${state.script.slice(0,2000)}`;
+
+      const raw = await window.DFAi.callLLM(state.aiSeoLLM, prompt);
+      const jsonMatch = raw.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) throw new Error('JSON não encontrado na resposta');
+      const data = JSON.parse(jsonMatch[0]);
+
+      state.geoEntities = data.entities || [];
+      state.geoQA       = data.qa || [];
+      state.geoFacts    = data.facts || [];
+      if (data.thumbPrompt) state.thumbPrompt = data.thumbPrompt;
+
+      const ytTitle = state.platforms.youtube.title || state.topic;
+      const ytDesc  = state.platforms.youtube.desc  || '';
+      state.geoSchema = JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'VideoObject',
+        name: ytTitle,
+        description: ytDesc,
+        keywords: state.platforms.youtube.tags?.join(', ') || '',
+        about: state.geoEntities.map(ent => ({ '@type': 'Thing', name: ent })),
+      }, null, 2);
+
+      refreshContent();
+      window.toast('GEO gerado com sucesso!', 'success');
+    } catch (err) {
+      window.toast('Erro ao gerar GEO: ' + err.message, 'error');
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> ✦ Gerar GEO completo com IA'; }
+    }
+  }
+
+  async function generateThumbnailImg() {
+    if (!state.thumbPrompt.trim()) {
+      window.toast('Informe o prompt da thumbnail!', 'warning'); return;
+    }
+    const btn = document.getElementById('btn-gen-thumb');
+    if (btn) { btn.disabled = true; btn.textContent = 'Gerando...'; }
+    try {
+      const url = await window.DFAi.generateThumbnail(state.aiThumbProvider, state.thumbPrompt);
+      if (!url) {
+        window.toast('Canvas Design: o agente irá gerar a thumbnail como .png no diretório do projeto.', 'success');
+        return;
+      }
+      state.thumbUrl = url;
+      const prev = document.getElementById('thumb-preview');
+      if (prev) prev.innerHTML = `<img src="${url}" alt="Thumbnail" style="width:100%;border-radius:8px;border:1px solid var(--border)">`;
+      window.toast('Thumbnail gerada!', 'success');
+    } catch (err) {
+      window.toast('Erro ao gerar thumbnail: ' + err.message, 'error');
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> ✦ Gerar Thumbnail'; }
     }
   }
 
@@ -1222,6 +1543,36 @@ Comece hoje. Com o que você tem. Onde você está.`,
 .tab4-nav { display:flex; gap:2px; background:var(--bg-card); border-radius:8px; padding:3px; margin-bottom:20px; }
 .tab4-btn { flex:1; padding:8px; background:transparent; border:none; color:var(--text-muted); border-radius:6px; cursor:pointer; font-size:12px; font-family:var(--font-body); transition:all .2s; }
 .tab4-btn.tab4-active { background:rgba(74,222,128,.12); color:var(--green); font-weight:600; }
+
+/* Step 5: SEO & GEO */
+.seo-score-bar { display:flex; align-items:center; gap:14px; background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:12px 14px; margin-bottom:14px; }
+.seo-score-left { flex:1; }
+.seo-score-label { font-size:11px; color:var(--text-muted); display:block; margin-bottom:5px; }
+.seo-bar-track { height:6px; background:rgba(255,255,255,.06); border-radius:3px; }
+.seo-bar-fill { height:6px; background:linear-gradient(90deg,var(--green),var(--yellow)); border-radius:3px; transition:width .4s; }
+.seo-score-num { font-size:18px; font-weight:700; color:var(--green); font-family:var(--font-display); white-space:nowrap; }
+.seo-gen-all { width:100%; margin-bottom:14px; justify-content:center; }
+.tab5-nav { display:flex; gap:2px; background:var(--bg-card); border-radius:8px; padding:3px; margin-bottom:16px; }
+.tab5-btn { flex:1; padding:8px 6px; background:transparent; border:none; color:var(--text-muted); border-radius:6px; cursor:pointer; font-size:11px; font-family:var(--font-body); transition:all .2s; }
+.tab5-btn.tab5-active { background:rgba(74,222,128,.12); color:var(--green); font-weight:600; }
+.platform-tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; }
+.platform-tab { padding:5px 12px; border-radius:20px; border:1px solid var(--border); background:var(--bg-card); color:var(--text-muted); font-size:11px; cursor:pointer; transition:all .2s; }
+.platform-tab.ptab-active { border-color:var(--ptab-color,var(--green)); color:var(--ptab-color,var(--green)); background:rgba(255,255,255,.04); }
+.field-label-row { display:flex; justify-content:space-between; margin-bottom:4px; }
+.geo-section { margin-bottom:18px; }
+.geo-engines { display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; }
+.geo-engine-btn { padding:5px 14px; border-radius:20px; border:1px solid var(--border); background:var(--bg-card); color:var(--text-muted); font-size:12px; cursor:pointer; transition:all .2s; }
+.geo-engine-btn.geo-engine-active { border-color:var(--green); color:var(--green); background:rgba(74,222,128,.08); }
+.badge-ai { font-size:10px; color:var(--green); font-weight:400; margin-left:6px; }
+.geo-entities { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; min-height:28px; }
+.entity-chip { background:rgba(96,165,250,.12); border:1px solid rgba(96,165,250,.3); border-radius:4px; padding:2px 8px; font-size:11px; color:#60a5fa; }
+.geo-qa-list, .geo-facts-list { display:flex; flex-direction:column; gap:8px; margin-top:6px; }
+.qa-item { background:var(--bg-card); border-left:2px solid var(--green); padding:8px 12px; border-radius:0 6px 6px 0; }
+.qa-q { font-size:12px; color:var(--yellow); margin-bottom:3px; }
+.qa-a { font-size:11px; color:var(--text-muted); }
+.fact-item { background:var(--bg-card); border:1px solid var(--border); border-radius:6px; padding:7px 12px; font-size:12px; color:var(--text); }
+.df-mono { font-family: monospace; font-size:11px; }
+.thumb-preview { background:var(--bg-card); border:1px dashed var(--border); border-radius:8px; min-height:80px; display:flex; align-items:center; justify-content:center; padding:12px; }
 </style>`;
   }
 
