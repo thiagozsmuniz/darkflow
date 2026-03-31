@@ -319,6 +319,12 @@ Comece hoje. Com o que você tem. Onde você está.`,
       <span class="char-count" id="topic-count">${state.topic.length}/120</span>
     </div>
 
+    <button class="btn btn-ghost btn-sm" id="btn-trending-topics" style="margin-top:10px">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+      ✦ Sugerir tópicos trending com IA
+    </button>
+    <div id="trending-suggestions"></div>
+
     ${tips.length ? `
       <div class="suggestions">
         <span class="suggestions-label">Sugestões:</span>
@@ -790,54 +796,148 @@ Comece hoje. Com o que você tem. Onde você está.`,
   }
 
   /* ── Step 6: Confirmar ───────────────────────────────── */
+  /* ── Step 6: Confirmar & Editar ─────────────────────── */
   function renderStep6() {
-    const niche   = NICHES.find(n => n.id === state.niche);
-    const voice   = VOICES.find(v => v.id === state.voice);
-    const bg      = BG_PRESETS.find(b => b.id === state.bgPreset);
-    const channel = window.DFData.channels.find(c => c.id === state.ytChannel);
-    const trans   = TRANSITIONS.find(t => t.id === state.transition);
-
-    const items = [
-      { label: 'Nicho',      value: niche ? `${niche.icon} ${niche.label}` : '—',            icon: '🎯' },
-      { label: 'Tópico',     value: state.topic || '—',                                        icon: '📝' },
-      { label: 'Voz',        value: voice ? `${voice.name} — ${voice.style}` : '—',           icon: '🎙️' },
-      { label: 'Velocidade', value: state.voiceSpeed.toFixed(2) + 'x',                        icon: '⚡' },
-      { label: 'Background', value: bg ? bg.label : '—',                                       icon: '🎨' },
-      { label: 'Transição',  value: trans ? `${trans.icon} ${trans.label}` : '—',             icon: '🎬' },
-      { label: 'Legendas',   value: state.captions ? '✅ Ativado' : '❌ Desativado',           icon: '💬' },
-      { label: 'Avatar IA',  value: state.avatar ? '✅ Ativado' : '❌ Desativado',             icon: '🤖' },
-      { label: 'Canal',      value: channel ? channel.name : '—',                              icon: '📺' },
-      { label: 'Título YT',  value: state.ytTitle || '—',                                      icon: '🏷️' },
-      { label: 'Visibilidade', value: { public: '🌍 Público', unlisted: '🔗 Não listado', private: '🔒 Privado' }[state.ytVisibility], icon: '👁️' },
-      { label: 'Publicação', value: state.ytSchedule === 'now' ? '🚀 Imediatamente' : `📅 ${state.ytDate} às ${state.ytTime}`, icon: '🕐' },
-    ];
+    const score    = calcSeoScore();
+    const duration = state.editTrimOut || state.aiVideoDuration;
+    const trimIn   = state.editTrimIn || 0;
 
     return `
 <div class="step-section">
   <div class="step-head">
-    <h2 class="step-title">Tudo <span class="grad-text">Certo?</span></h2>
-    <p class="step-sub">Revise as configurações antes de enviar para a fila</p>
+    <h2 class="step-title">Confirmar & <span class="grad-text">Editar</span></h2>
+    <p class="step-sub">Revise o vídeo gerado e faça ajustes antes de enviar</p>
   </div>
 
-  <div class="confirm-grid">
-    ${items.map(item => `
-      <div class="confirm-item">
-        <span class="confirm-icon">${item.icon}</span>
-        <div class="confirm-body">
-          <span class="confirm-label">${item.label}</span>
-          <span class="confirm-value">${item.value}</span>
+  <div class="editor-grid">
+
+    <!-- Coluna esquerda: player -->
+    <div class="editor-player-col">
+      <div class="field-label" style="margin-bottom:8px">PRÉVIA DO VÍDEO</div>
+      <div class="video-player-wrap" id="video-player-wrap">
+        ${state.aiVideoUrl
+          ? `<video id="preview-video" src="${state.aiVideoUrl}" style="width:100%;border-radius:8px;border:1px solid var(--border)" preload="metadata"></video>`
+          : `<div class="video-placeholder">
+               ${state.aiVideoStatus === 'generating'
+                 ? '<div class="gen-spinner"></div><p style="color:var(--text-muted);font-size:12px;margin-top:10px">Gerando vídeo...</p>'
+                 : '<p style="color:var(--text-muted);font-size:12px">Vídeo será gerado ao processar</p>'}
+             </div>`}
+      </div>
+
+      ${state.aiVideoUrl ? `
+      <div class="video-controls" id="video-controls">
+        <div class="vc-progress" id="vc-progress">
+          <div class="vc-progress-fill" id="vc-progress-fill" style="width:0%"></div>
         </div>
-      </div>`).join('')}
+        <div class="vc-row">
+          <button class="vc-btn" id="vc-play">▶</button>
+          <span class="vc-time" id="vc-time">0:00 / ${Math.floor(duration/60)}:${String(duration%60).padStart(2,'0')}</span>
+          <div style="flex:1"></div>
+          <button class="vc-btn" id="vc-mute">🔊</button>
+          <button class="vc-btn" id="vc-full">⛶</button>
+        </div>
+      </div>
+
+      <div class="trim-timeline">
+        <div class="field-label" style="margin-bottom:6px;font-size:10px">CORTE — arraste os marcadores</div>
+        <div class="trim-track" id="trim-track">
+          <div class="trim-waveform">${Array.from({length:40}, () => `<div class="trim-bar" style="height:${8 + Math.floor(Math.random()*14)}px"></div>`).join('')}</div>
+          <div class="trim-in-marker"  id="trim-in"  style="left:${(trimIn/duration)*100}%"  data-marker="in"></div>
+          <div class="trim-out-marker" id="trim-out" style="left:${((state.editTrimOut||duration)/duration)*100}%" data-marker="out"></div>
+        </div>
+        <div class="trim-labels">
+          <span>IN: ${trimIn}s</span>
+          <span>duração: ${(state.editTrimOut||duration) - trimIn}s</span>
+          <span>OUT: ${state.editTrimOut||duration}s</span>
+        </div>
+      </div>` : ''}
+
+      <div class="editor-section">
+        <div class="editor-section-head">
+          <span class="field-label">Legendas com IA</span>
+          <label class="toggle-switch" style="transform:scale(.8)">
+            <input type="checkbox" id="tog-edit-captions" ${state.editCaptionsEnabled ? 'checked' : ''}>
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          </label>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn btn-ghost btn-sm" id="btn-gen-captions">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            ✦ Gerar Legendas
+          </button>
+          ${state.editCaptions.length ? `<span class="badge badge-green">${state.editCaptions.length} cues</span>` : ''}
+        </div>
+        ${state.editCaptions.length ? `
+        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+          <span class="field-label" style="width:100%;margin-bottom:2px">Estilo:</span>
+          ${['syne','orbitron'].map(f => `<button class="tone-btn ${state.editCaptionFont===f?'tone-active':''}" data-cap-font="${f}">${f}</button>`).join('')}
+          ${['white','yellow','green'].map(c => `<button class="tone-btn ${state.editCaptionColor===c?'tone-active':''}" data-cap-color="${c}" style="text-transform:capitalize">${c}</button>`).join('')}
+        </div>` : ''}
+      </div>
+    </div>
+
+    <!-- Coluna direita: controles de edição -->
+    <div class="editor-controls-col">
+      <div class="field-label" style="margin-bottom:12px">EDIÇÕES BÁSICAS</div>
+
+      <div class="editor-section">
+        <label class="field-label" style="font-size:10px">VELOCIDADE</label>
+        <div class="speed-btns">
+          ${[0.5,0.75,1,1.25,1.5].map(s => `
+            <button class="speed-btn ${state.editSpeed===s?'speed-active':''}" data-speed="${s}">${s}×</button>`).join('')}
+        </div>
+      </div>
+
+      <div class="editor-section">
+        <div class="field-label-row" style="margin-bottom:4px">
+          <label class="field-label" style="font-size:10px">VOLUME</label>
+          <span id="volume-display" style="font-size:10px;color:var(--green)">${state.editVolume}%</span>
+        </div>
+        <input type="range" class="df-slider" id="edit-volume" min="0" max="100" value="${state.editVolume}">
+      </div>
+
+      <div class="editor-section">
+        <label class="field-label" style="font-size:10px">TEXTO SOBREPOSTO</label>
+        <input type="text" class="df-input" id="edit-overlay" value="${(state.editOverlayText||'').replace(/"/g,'&quot;')}" placeholder="Ex: Link na bio, inscreva-se...">
+        <div class="speed-btns" style="margin-top:6px">
+          ${['início','fim','personalizado'].map(pos => `
+            <button class="speed-btn ${state.editOverlayPosition===pos?'speed-active':''}" data-overlay-pos="${pos}" style="font-size:10px">${pos}</button>`).join('')}
+        </div>
+      </div>
+
+      <div class="editor-section">
+        <label class="field-label" style="font-size:10px">FILTRO VISUAL</label>
+        <div class="speed-btns">
+          ${['original','cinematic','vibrant','dark'].map(f => `
+            <button class="speed-btn ${state.editFilter===f?'speed-active':''}" data-filter="${f}">${f}</button>`).join('')}
+        </div>
+      </div>
+
+      <div class="editor-section">
+        <label class="field-label" style="font-size:10px">MÚSICA DE FUNDO</label>
+        <select class="df-select" id="edit-music">
+          ${(window.DFData.bgMusicTracks||[]).map(t => `<option value="${t.id}" ${state.editBgMusic===t.id?'selected':''}>${t.label}</option>`).join('')}
+        </select>
+      </div>
+
+      <div class="confirm-chips">
+        <span class="key-badge key-ok">▶ ${state.aiVideoProvider}</span>
+        <span class="key-badge key-ok">🖼 ${state.aiThumbProvider}</span>
+        <span class="key-badge key-ok">📊 SEO ${score}/100</span>
+        <span class="key-badge key-ok">🌐 GEO: ${state.geoEngines.length} motores</span>
+        ${state.editCaptionsEnabled ? '<span class="key-badge key-ok">💬 Legendas</span>' : ''}
+      </div>
+    </div>
   </div>
 
   <div class="confirm-cta">
     <div class="confirm-estimate">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-      Tempo estimado de processamento: <strong>8–15 minutos</strong>
+      Tempo estimado: <strong>8–15 minutos</strong>
     </div>
     <div class="confirm-credits">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-      Créditos necessários: <strong class="grad-text">150 créditos</strong>
+      Créditos: <strong class="grad-text">150 créditos</strong>
     </div>
   </div>
 </div>`;
@@ -862,6 +962,10 @@ Comece hoje. Com o que você tem. Onde você está.`,
       document.removeEventListener('change', handleChange);
       return;
     }
+
+    if (e.target.closest('#btn-trending-topics')) { suggestTrendingTopics(); return; }
+    const trendSug = e.target.closest('[data-trend]');
+    if (trendSug) { state.topic = trendSug.dataset.trend; refreshContent(); return; }
 
     // Nicho
     const niche = e.target.closest('.niche-card');
@@ -920,6 +1024,31 @@ Comece hoje. Com o que você tem. Onde você está.`,
     }
     if (e.target.closest('#btn-geo-gen')) { generateGeo(); return; }
     if (e.target.closest('#btn-gen-thumb')) { generateThumbnailImg(); return; }
+
+    // Editor Step 6
+    const spd = e.target.closest('[data-speed]');
+    if (spd) {
+      state.editSpeed = parseFloat(spd.dataset.speed);
+      const v = document.getElementById('preview-video');
+      if (v) v.playbackRate = state.editSpeed;
+      refreshContent(); return;
+    }
+    const flt = e.target.closest('[data-filter]');
+    if (flt) {
+      state.editFilter = flt.dataset.filter;
+      const filterMap = { original:'none', cinematic:'contrast(1.1) saturate(0.85) sepia(0.1)', vibrant:'saturate(1.4) contrast(1.05)', dark:'brightness(0.8) contrast(1.2)' };
+      const v = document.getElementById('preview-video');
+      if (v) v.style.filter = filterMap[state.editFilter] || 'none';
+      refreshContent(); return;
+    }
+    const ovp = e.target.closest('[data-overlay-pos]');
+    if (ovp) { state.editOverlayPosition = ovp.dataset.overlayPos; refreshContent(); return; }
+    const capFont = e.target.closest('[data-cap-font]');
+    if (capFont) { state.editCaptionFont = capFont.dataset.capFont; refreshContent(); return; }
+    const capColor = e.target.closest('[data-cap-color]');
+    if (capColor) { state.editCaptionColor = capColor.dataset.capColor; refreshContent(); return; }
+    if (e.target.closest('#btn-gen-captions')) { generateCaptions(); return; }
+    if (e.target.closest('#vc-play')) { toggleVideoPlay(); return; }
 
     // Voz
     const vc = e.target.closest('.voice-card');
@@ -989,6 +1118,14 @@ Comece hoje. Com o que você tem. Onde você está.`,
     }
     if (e.target.id === 'geo-target') state.geoTarget = e.target.value;
     if (e.target.id === 'thumb-prompt') state.thumbPrompt = e.target.value;
+    if (e.target.id === 'edit-volume') {
+      state.editVolume = parseInt(e.target.value);
+      const v = document.getElementById('preview-video');
+      if (v) v.volume = state.editVolume / 100;
+      const lbl = document.getElementById('volume-display');
+      if (lbl) lbl.textContent = `${state.editVolume}%`;
+    }
+    if (e.target.id === 'edit-overlay') state.editOverlayText = e.target.value;
   }
 
   function handleChange(e) {
@@ -1010,6 +1147,11 @@ Comece hoje. Com o que você tem. Onde você está.`,
       state.thumbUrl = url;
       const prev = document.getElementById('thumb-preview');
       if (prev) prev.innerHTML = `<img src="${url}" alt="Thumbnail" style="width:100%;border-radius:8px">`;
+    }
+    if (e.target.id === 'edit-music') state.editBgMusic = e.target.value;
+    if (e.target.id === 'tog-edit-captions') {
+      state.editCaptionsEnabled = e.target.checked;
+      refreshContent();
     }
   }
 
@@ -1311,25 +1453,160 @@ Roteiro: ${state.script.slice(0,2000)}`;
     }
   }
 
+  function toggleVideoPlay() {
+    const v = document.getElementById('preview-video');
+    const btn = document.getElementById('vc-play');
+    if (!v) return;
+    if (v.paused) {
+      v.play();
+      if (btn) btn.textContent = '⏸';
+      v.ontimeupdate = () => {
+        const pct = (v.currentTime / v.duration) * 100;
+        const fill = document.getElementById('vc-progress-fill');
+        if (fill) fill.style.width = pct + '%';
+        const time = document.getElementById('vc-time');
+        if (time) {
+          const cur = Math.floor(v.currentTime);
+          const tot = Math.floor(v.duration || 0);
+          time.textContent = `${Math.floor(cur/60)}:${String(cur%60).padStart(2,'0')} / ${Math.floor(tot/60)}:${String(tot%60).padStart(2,'0')}`;
+        }
+        if (state.editCaptionsEnabled && state.editCaptions.length) {
+          const cur2 = v.currentTime;
+          const cue = state.editCaptions.find(c => cur2 >= c.start && cur2 <= c.end);
+          let ov = document.getElementById('caption-overlay');
+          if (!ov) {
+            ov = document.createElement('div');
+            ov.id = 'caption-overlay';
+            ov.style.cssText = 'position:absolute;bottom:40px;left:0;right:0;text-align:center;pointer-events:none;z-index:10;';
+            const wrap = document.getElementById('video-player-wrap');
+            if (wrap) { wrap.style.position = 'relative'; wrap.appendChild(ov); }
+          }
+          ov.innerHTML = cue
+            ? `<span style="background:rgba(0,0,0,.7);color:${state.editCaptionColor};font-family:${state.editCaptionFont==='orbitron'?'Orbitron':'Syne'},sans-serif;font-size:14px;padding:3px 10px;border-radius:4px">${cue.text}</span>`
+            : '';
+        }
+      };
+    } else {
+      v.pause();
+      if (btn) btn.textContent = '▶';
+    }
+  }
+
+  async function generateCaptions() {
+    if (!state.script.trim()) { window.toast('Gere o roteiro antes de criar legendas!', 'warning'); return; }
+    const btn = document.getElementById('btn-gen-captions');
+    if (btn) { btn.disabled = true; btn.textContent = 'Gerando legendas...'; }
+    try {
+      const duration = state.editTrimOut || state.aiVideoDuration || 60;
+      const prompt = `Divida o roteiro abaixo em legendas para um vídeo de ${duration} segundos.
+Distribua os cues proporcionalmente ao longo do tempo total.
+Retorne APENAS um array JSON: [{"start": 0, "end": 3.5, "text": "Texto da legenda"}, ...]
+Máximo 7 palavras por cue. Cubra todo o roteiro de forma sequencial.
+
+Roteiro:
+${state.script}`;
+
+      const raw = await window.DFAi.callLLM(state.aiSeoLLM, prompt);
+      const arrMatch = raw.match(/\[[\s\S]*\]/);
+      if (!arrMatch) throw new Error('Array JSON não encontrado');
+      const cues = JSON.parse(arrMatch[0]);
+      if (!Array.isArray(cues) || !cues.length) throw new Error('Cues inválidos');
+
+      state.editCaptions = cues;
+      state.editCaptionsEnabled = true;
+      refreshContent();
+      window.toast(`${cues.length} legendas geradas!`, 'success');
+    } catch (err) {
+      window.toast('Erro ao gerar legendas: ' + err.message, 'error');
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> ✦ Gerar Legendas'; }
+    }
+  }
+
+  async function suggestTrendingTopics() {
+    if (!state.niche) { window.toast('Selecione um nicho primeiro!', 'warning'); return; }
+    const btn = document.getElementById('btn-trending-topics');
+    if (btn) { btn.disabled = true; btn.textContent = 'Buscando...'; }
+    try {
+      const raw = await window.DFAi.callLLM(
+        state.aiSeoLLM,
+        `Sugira 5 tópicos de vídeo para YouTube no nicho "${state.niche}" que estão em alta em 2026. Foco em alto volume de busca e baixa concorrência. Retorne APENAS um JSON: {"topics": ["tópico 1", "tópico 2", ...]}`
+      );
+      const match = raw.match(/\{[\s\S]*\}/);
+      if (!match) throw new Error('JSON não encontrado');
+      const data = JSON.parse(match[0]);
+      const container = document.getElementById('trending-suggestions');
+      if (container && data.topics) {
+        container.innerHTML = `<div class="suggestions" style="margin-top:8px">
+          <span class="suggestions-label">✦ Trending:</span>
+          ${data.topics.map(t => `<button class="suggestion-chip" data-trend="${t}">${t}</button>`).join('')}
+        </div>`;
+      }
+    } catch (err) {
+      window.toast('Erro ao buscar trending: ' + err.message, 'error');
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg> ✦ Sugerir tópicos trending com IA'; }
+    }
+  }
+
   /* ── Enviar para Fila ────────────────────────────────── */
   function submitToQueue() {
-    collectStep();
-    const channel = window.DFData.channels.find(c => c.id === state.ytChannel);
-    const newItem = {
-      id: 'q' + Date.now(),
-      title: state.ytTitle || state.topic,
-      channel: channel?.name || 'Canal',
-      phase: 0,
-      progress: 0,
+    const job = {
+      id: Date.now(),
+      status: 'queued',
+      createdAt: new Date().toISOString(),
+      niche:    state.niche,
+      topic:    state.topic,
+      script:   state.script,
+      aiVideoProvider: state.aiVideoProvider,
+      aiVideoModel:    state.aiVideoModel,
+      aiVideoDuration: state.aiVideoDuration,
+      aiVideoRatio:    state.aiVideoRatio,
+      aiThumbProvider: state.aiThumbProvider,
+      aiSeoLLM:        state.aiSeoLLM,
+      aiVideoUrl:      state.aiVideoUrl,
+      voice:     state.voice,
+      voiceSpeed:state.voiceSpeed,
+      voiceTone: state.voiceTone,
+      bgPreset:  state.bgPreset,
+      transition:state.transition,
+      captions:  state.captions,
+      avatar:    state.avatar,
+      platforms: state.platforms,
+      seoScore:  calcSeoScore(),
+      geoEngines:  state.geoEngines,
+      geoEntities: state.geoEntities,
+      geoQA:       state.geoQA,
+      geoFacts:    state.geoFacts,
+      geoSchema:   state.geoSchema,
+      geoTarget:   state.geoTarget,
+      thumbPrompt: state.thumbPrompt,
+      thumbUrl:    state.thumbUrl,
+      editTrimIn:        state.editTrimIn,
+      editTrimOut:       state.editTrimOut,
+      editSpeed:         state.editSpeed,
+      editVolume:        state.editVolume,
+      editOverlayText:   state.editOverlayText,
+      editFilter:        state.editFilter,
+      editBgMusic:       state.editBgMusic,
+      editCaptions:      state.editCaptions,
+      editCaptionsEnabled: state.editCaptionsEnabled,
+      ytTitle:      state.platforms.youtube.title || state.ytTitle,
+      ytDesc:       state.platforms.youtube.desc  || state.ytDesc,
+      ytTags:       state.platforms.youtube.tags  || state.ytTags,
+      ytVisibility: state.ytVisibility,
+      ytChannel:    state.ytChannel,
+      ytSchedule:   state.ytSchedule,
+      ytDate:       state.ytDate,
+      ytTime:       state.ytTime,
     };
-    window.DFData.videos.queue.push(newItem);
-    window.updateQueueBadge?.(window.DFData.videos.queue.length);
+
+    const queue = JSON.parse(localStorage.getItem('df_queue') || '[]');
+    queue.push(job);
+    localStorage.setItem('df_queue', JSON.stringify(queue));
+    window.updateQueueBadge(queue.length);
     window.toast('Vídeo adicionado à fila!', 'success');
-
-    // Reset state
-    state = { step: 1, niche: null, topic: '', aiVideoProvider: 'fal', aiVideoModel: 'fal-ai/kling-video/v1.6/pro/text-to-video', aiVideoDuration: 30, aiVideoRatio: '16:9', aiThumbProvider: 'flux', aiSeoLLM: 'claude', aiVideoUrl: '', aiVideoStatus: 'idle', aiVideoRequestId: null, script: '', scriptGenerated: false, activeTab4: 'voz', voice: 'ana', voiceSpeed: 1.0, voiceTone: 'neutro', bgPreset: 'grad-dark', transition: 'smooth', captions: true, avatar: false, captionFont: 'syne', captionColor: 'white', activeTab5: 'seo', activePlatform: 'youtube', seoScore: 0, seoKeywords: [], geoTarget: '', geoEngines: ['perplexity', 'chatgpt', 'google-ai', 'bing'], geoEntities: [], geoQA: [], geoFacts: [], geoSchema: '', platforms: { youtube: { enabled: true, title: '', desc: '', tags: [] }, instagram: { enabled: true, caption: '', hashtags: [] }, tiktok: { enabled: true, caption: '', hashtags: [] }, linkedin: { enabled: false, title: '', desc: '' }, facebook: { enabled: false, title: '', desc: '' } }, thumbPrompt: '', thumbUrl: '', editTrimIn: 0, editTrimOut: null, editSpeed: 1.0, editVolume: 80, editOverlayText: '', editOverlayPosition: 'end', editFilter: 'original', editBgMusic: 'none', editCaptions: [], editCaptionsEnabled: false, editCaptionFont: 'syne', editCaptionColor: 'white', ytTitle: '', ytDesc: '', ytTags: [], ytVisibility: 'public', ytChannel: 1, ytSchedule: 'now', ytDate: '', ytTime: '10:00' };
-
-    setTimeout(() => window.Router.navigate('queue'), 800);
+    window.Router?.navigate('queue');
   }
 
   /* ════════════════════════════════════════════════════════
@@ -1573,6 +1850,30 @@ Roteiro: ${state.script.slice(0,2000)}`;
 .fact-item { background:var(--bg-card); border:1px solid var(--border); border-radius:6px; padding:7px 12px; font-size:12px; color:var(--text); }
 .df-mono { font-family: monospace; font-size:11px; }
 .thumb-preview { background:var(--bg-card); border:1px dashed var(--border); border-radius:8px; min-height:80px; display:flex; align-items:center; justify-content:center; padding:12px; }
+
+/* Step 6: Editor */
+.editor-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.editor-player-col, .editor-controls-col { display:flex; flex-direction:column; gap:0; }
+.video-player-wrap { background:#000; border-radius:8px; aspect-ratio:16/9; display:flex; align-items:center; justify-content:center; overflow:hidden; margin-bottom:8px; }
+.video-placeholder { display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; }
+.video-controls { background:var(--bg-card); border:1px solid var(--border); border-radius:0 0 8px 8px; padding:8px; margin-top:-2px; }
+.vc-progress { height:4px; background:rgba(255,255,255,.08); border-radius:2px; cursor:pointer; margin-bottom:6px; }
+.vc-progress-fill { height:4px; background:var(--green); border-radius:2px; transition:width .1s; }
+.vc-row { display:flex; align-items:center; gap:8px; }
+.vc-btn { background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:14px; padding:2px 4px; }
+.vc-time { font-size:11px; color:var(--text-muted); font-family:monospace; }
+.trim-timeline { background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:10px; margin-top:8px; }
+.trim-track { height:36px; background:var(--bg-deep); border-radius:4px; position:relative; overflow:hidden; margin:4px 0; }
+.trim-waveform { display:flex; align-items:center; gap:1px; height:100%; padding:4px; }
+.trim-bar { flex:1; background:rgba(74,222,128,.35); border-radius:1px; min-width:2px; }
+.trim-in-marker, .trim-out-marker { position:absolute; top:0; width:3px; height:100%; background:var(--yellow); cursor:ew-resize; }
+.trim-labels { display:flex; justify-content:space-between; font-size:10px; color:var(--yellow); margin-top:4px; }
+.editor-section { background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:8px; }
+.editor-section-head { display:flex; justify-content:space-between; align-items:center; }
+.speed-btns { display:flex; gap:4px; flex-wrap:wrap; margin-top:4px; }
+.speed-btn { padding:4px 10px; background:var(--bg-deep); border:1px solid var(--border); border-radius:4px; color:var(--text-muted); font-size:11px; cursor:pointer; }
+.speed-btn.speed-active { background:rgba(74,222,128,.12); border-color:var(--green); color:var(--green); }
+.confirm-chips { display:flex; gap:6px; flex-wrap:wrap; margin-top:auto; padding-top:12px; }
 </style>`;
   }
 
