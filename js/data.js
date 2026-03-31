@@ -109,3 +109,233 @@ window.DFData = (function () {
     PHASES,
   };
 })();
+
+/* ── Provedores de IA ──────────────────────────────── */
+window.DFData.aiVideoProviders = [
+  {
+    id: 'fal', label: 'fal.ai', icon: '⚡',
+    desc: 'Kling 1.6, Wan 2.1, Hailuo — múltiplos modelos',
+    models: [
+      { id: 'fal-ai/kling-video/v1.6/pro/text-to-video', label: 'Kling 1.6 Pro' },
+      { id: 'fal-ai/wan-i2v-14b', label: 'Wan 2.1' },
+      { id: 'fal-ai/minimax-video-01', label: 'Hailuo 02' },
+    ],
+    keyName: 'fal',
+    baseUrl: 'https://fal.run',
+    async: true,
+  },
+  {
+    id: 'runway', label: 'RunwayML', icon: '🎬',
+    desc: 'Gen-3 Alpha Turbo — qualidade cinematográfica',
+    models: [
+      { id: 'gen3a_turbo', label: 'Gen-3 Alpha Turbo' },
+      { id: 'gen3a', label: 'Gen-3 Alpha' },
+    ],
+    keyName: 'runway',
+    baseUrl: 'https://api.runwayml.com/v1',
+    async: true,
+  },
+  {
+    id: 'veo', label: 'Veo 2 (Google)', icon: '🔮',
+    desc: 'Google DeepMind — alta qualidade',
+    models: [
+      { id: 'veo-2.0-generate-001', label: 'Veo 2.0' },
+    ],
+    keyName: 'gemini',
+    baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
+    async: true,
+  },
+  {
+    id: 'heygen', label: 'HeyGen', icon: '🎭',
+    desc: 'Avatar virtual falando — ideal para âncora',
+    models: [
+      { id: 'avatar_video_v2', label: 'Avatar Video v2' },
+    ],
+    keyName: 'heygen',
+    baseUrl: 'https://api.heygen.com/v2',
+    async: true,
+  },
+];
+
+window.DFData.aiThumbProviders = [
+  { id: 'flux',     label: 'FLUX Pro 1.1',  icon: '⚡', keyName: 'fal',      model: 'fal-ai/flux-pro/v1.1' },
+  { id: 'dalle',    label: 'DALL·E 3',      icon: '🎨', keyName: 'openai',   model: 'dall-e-3' },
+  { id: 'ideogram', label: 'Ideogram 2.0',  icon: '✍️', keyName: 'ideogram', model: 'V_2' },
+  { id: 'imagen',   label: 'Imagen 3',      icon: '🔮', keyName: 'gemini',   model: 'imagen-3.0-generate-002' },
+  { id: 'canvas',   label: 'Canvas Design', icon: '🖌️', keyName: null,       model: 'local' },
+];
+
+window.DFData.aiSeoLLMs = [
+  { id: 'claude', label: 'Claude',  icon: '🤖', keyName: 'anthropic', model: 'claude-sonnet-4-6' },
+  { id: 'gpt4o',  label: 'GPT-4o', icon: '💚', keyName: 'openai',    model: 'gpt-4o' },
+  { id: 'gemini', label: 'Gemini', icon: '🔮', keyName: 'gemini',    model: 'gemini-2.0-flash' },
+];
+
+window.DFData.geoEngines = [
+  { id: 'perplexity', label: 'Perplexity AI' },
+  { id: 'chatgpt',    label: 'ChatGPT Search' },
+  { id: 'google-ai',  label: 'Google AI Overviews' },
+  { id: 'bing',       label: 'Bing Copilot' },
+  { id: 'grok',       label: 'Grok' },
+];
+
+window.DFData.bgMusicTracks = [
+  { id: 'none',         label: 'Sem música' },
+  { id: 'corporate',    label: 'Corporate Upbeat' },
+  { id: 'motivacional', label: 'Motivacional' },
+  { id: 'ambient',      label: 'Ambient Tech' },
+  { id: 'cinematic',    label: 'Cinematic Drama' },
+];
+
+/* ── Helper de chamadas de IA ──────────────────────── */
+window.DFAi = {
+  getKey(name) {
+    return localStorage.getItem(`df_key_${name}`) || '';
+  },
+  setKey(name, val) {
+    localStorage.setItem(`df_key_${name}`, val);
+  },
+
+  async callAnthropic(prompt, model = 'claude-sonnet-4-6') {
+    const key = this.getKey('anthropic');
+    if (!key) throw new Error('API key Anthropic não configurada');
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'x-api-key': key,
+        'anthropic-version': '2023-06-01',
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({
+        model,
+        max_tokens: 2048,
+        messages: [{ role: 'user', content: prompt }],
+      }),
+    });
+    if (!res.ok) throw new Error(`Anthropic error ${res.status}`);
+    const data = await res.json();
+    return data.content[0].text;
+  },
+
+  async callOpenAI(prompt, model = 'gpt-4o') {
+    const key = this.getKey('openai');
+    if (!key) throw new Error('API key OpenAI não configurada');
+    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model,
+        messages: [{ role: 'user', content: prompt }],
+        max_tokens: 2048,
+      }),
+    });
+    if (!res.ok) throw new Error(`OpenAI error ${res.status}`);
+    const data = await res.json();
+    return data.choices[0].message.content;
+  },
+
+  async callGemini(prompt, model = 'gemini-2.0-flash') {
+    const key = this.getKey('gemini');
+    if (!key) throw new Error('API key Gemini não configurada');
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+      }
+    );
+    if (!res.ok) throw new Error(`Gemini error ${res.status}`);
+    const data = await res.json();
+    return data.candidates[0].content.parts[0].text;
+  },
+
+  async callLLM(llmId, prompt) {
+    if (llmId === 'claude') return this.callAnthropic(prompt);
+    if (llmId === 'gpt4o')  return this.callOpenAI(prompt);
+    if (llmId === 'gemini') return this.callGemini(prompt);
+    throw new Error(`LLM desconhecido: ${llmId}`);
+  },
+
+  async generateVideoFal(model, prompt, duration, ratio) {
+    const key = this.getKey('fal');
+    if (!key) throw new Error('API key fal.ai não configurada');
+    const res = await fetch(`https://fal.run/${model}`, {
+      method: 'POST',
+      headers: { Authorization: `Key ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt, duration, aspect_ratio: ratio }),
+    });
+    if (!res.ok) throw new Error(`fal.ai error ${res.status}`);
+    const data = await res.json();
+    if (data.video?.url) return { done: true, url: data.video.url };
+    if (data.request_id) return { done: false, requestId: data.request_id, provider: 'fal' };
+    throw new Error('Resposta inesperada do fal.ai');
+  },
+
+  async pollFal(requestId) {
+    const key = this.getKey('fal');
+    const res = await fetch(`https://queue.fal.run/requests/${requestId}/status`, {
+      headers: { Authorization: `Key ${key}` },
+    });
+    if (!res.ok) throw new Error(`fal poll error ${res.status}`);
+    const data = await res.json();
+    if (data.status === 'COMPLETED') {
+      const result = await fetch(`https://queue.fal.run/requests/${requestId}`, {
+        headers: { Authorization: `Key ${key}` },
+      });
+      const rd = await result.json();
+      return { done: true, url: rd.video?.url || rd.output?.video?.url };
+    }
+    if (data.status === 'FAILED') throw new Error('Geração falhou no fal.ai');
+    return { done: false };
+  },
+
+  async generateImageFal(model, prompt) {
+    const key = this.getKey('fal');
+    if (!key) throw new Error('API key fal.ai não configurada');
+    const res = await fetch(`https://fal.run/${model}`, {
+      method: 'POST',
+      headers: { Authorization: `Key ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt, image_size: { width: 1280, height: 720 } }),
+    });
+    if (!res.ok) throw new Error(`fal.ai image error ${res.status}`);
+    const data = await res.json();
+    return data.images?.[0]?.url || data.image?.url;
+  },
+
+  async generateImageDalle(prompt) {
+    const key = this.getKey('openai');
+    if (!key) throw new Error('API key OpenAI não configurada');
+    const res = await fetch('https://api.openai.com/v1/images/generations', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'dall-e-3', prompt, n: 1, size: '1792x1024' }),
+    });
+    if (!res.ok) throw new Error(`DALL-E error ${res.status}`);
+    const data = await res.json();
+    return data.data[0].url;
+  },
+
+  async generateImageIdeogram(prompt) {
+    const key = this.getKey('ideogram');
+    if (!key) throw new Error('API key Ideogram não configurada');
+    const res = await fetch('https://api.ideogram.ai/generate', {
+      method: 'POST',
+      headers: { 'Api-Key': key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        image_request: { prompt, model: 'V_2', aspect_ratio: 'ASPECT_16_9' },
+      }),
+    });
+    if (!res.ok) throw new Error(`Ideogram error ${res.status}`);
+    const data = await res.json();
+    return data.data[0].url;
+  },
+
+  async generateThumbnail(provider, prompt) {
+    if (provider === 'flux')     return this.generateImageFal('fal-ai/flux-pro/v1.1', prompt);
+    if (provider === 'dalle')    return this.generateImageDalle(prompt);
+    if (provider === 'ideogram') return this.generateImageIdeogram(prompt);
+    if (provider === 'canvas')   return null; // handled by agent skill
+    throw new Error(`Provedor de thumbnail desconhecido: ${provider}`);
+  },
+};
