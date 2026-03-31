@@ -328,8 +328,95 @@ Comece hoje. Com o que você tem. Onde você está.`,
 </div>`;
   }
 
-  /* ── Step 2: Script ─────────────────────────────────── */
+  /* ── Step 2: IA & Produção ──────────────────────────── */
   function renderStep2() {
+    const { aiVideoProviders, aiThumbProviders, aiSeoLLMs } = window.DFData;
+    const selProvider = aiVideoProviders.find(p => p.id === state.aiVideoProvider);
+    const models = selProvider?.models || [];
+
+    const costMap = { fal: '~$0.02/seg', runway: '~$0.05/seg', veo: '~$0.03/seg', heygen: '~$0.80/min' };
+
+    return `
+<div class="step-section">
+  <div class="step-head">
+    <h2 class="step-title">IA & <span class="grad-text">Produção</span></h2>
+    <p class="step-sub">Escolha os provedores de IA para gerar vídeo, thumbnail e metadados</p>
+  </div>
+
+  <div class="ia-section">
+    <label class="field-label">Provedor de Vídeo</label>
+    <div class="ia-provider-grid">
+      ${aiVideoProviders.map(p => `
+        <div class="ia-card ${state.aiVideoProvider === p.id ? 'ia-selected' : ''}" data-video-provider="${p.id}">
+          <span class="ia-icon">${p.icon}</span>
+          <div class="ia-info">
+            <div class="ia-name">${p.label}</div>
+            <div class="ia-desc">${p.desc}</div>
+          </div>
+          <span class="ia-cost">${costMap[p.id] || ''}</span>
+        </div>`).join('')}
+    </div>
+  </div>
+
+  <div class="ia-row">
+    <div class="ia-section" style="flex:1">
+      <label class="field-label">Modelo</label>
+      <select class="df-select" id="ai-model-select">
+        ${models.map(m => `<option value="${m.id}" ${state.aiVideoModel === m.id ? 'selected' : ''}>${m.label}</option>`).join('')}
+      </select>
+    </div>
+    <div class="ia-section" style="flex:1">
+      <label class="field-label">Duração (seg)</label>
+      <select class="df-select" id="ai-duration-select">
+        ${[5,10,15,30,60].map(d => `<option value="${d}" ${state.aiVideoDuration === d ? 'selected' : ''}>${d}s</option>`).join('')}
+      </select>
+    </div>
+    <div class="ia-section" style="flex:1">
+      <label class="field-label">Proporção</label>
+      <select class="df-select" id="ai-ratio-select">
+        ${['16:9','9:16','1:1'].map(r => `<option value="${r}" ${state.aiVideoRatio === r ? 'selected' : ''}>${r}</option>`).join('')}
+      </select>
+    </div>
+  </div>
+
+  <div class="ia-section">
+    <label class="field-label">Gerador de Thumbnail</label>
+    <div class="ia-thumb-grid">
+      ${aiThumbProviders.map(p => `
+        <div class="ia-thumb-card ${state.aiThumbProvider === p.id ? 'ia-selected' : ''}" data-thumb-provider="${p.id}">
+          <span class="ia-icon">${p.icon}</span>
+          <span class="ia-name">${p.label}</span>
+          ${p.id === 'canvas' ? '<span class="nav-badge">Offline</span>' : ''}
+        </div>`).join('')}
+    </div>
+  </div>
+
+  <div class="ia-section">
+    <label class="field-label">LLM para SEO & GEO</label>
+    <div class="ia-llm-grid">
+      ${aiSeoLLMs.map(l => `
+        <div class="ia-llm-card ${state.aiSeoLLM === l.id ? 'ia-selected' : ''}" data-llm="${l.id}">
+          <span class="ia-icon">${l.icon}</span>
+          <span class="ia-name">${l.label}</span>
+        </div>`).join('')}
+    </div>
+  </div>
+
+  <div class="ia-section">
+    <label class="field-label">Status de API Keys</label>
+    <div class="ia-keys-status">
+      ${['anthropic','openai','gemini','fal','heygen','ideogram'].map(k => {
+        const has = !!window.DFAi.getKey(k);
+        return `<span class="key-badge ${has ? 'key-ok' : 'key-missing'}">${k}: ${has ? '✓' : '✗'}</span>`;
+      }).join('')}
+    </div>
+    <p class="field-hint">Configure as chaves em Configurações → API Keys</p>
+  </div>
+</div>`;
+  }
+
+  /* ── Step 3: Roteiro ─────────────────────────────────── */
+  function renderStep3() {
     const nicheLabel = NICHES.find(n => n.id === state.niche)?.label || 'Geral';
     return `
 <div class="step-section">
@@ -351,6 +438,16 @@ Comece hoje. Com o que você tem. Onde você está.`,
       <button class="btn btn-primary" id="btn-gen-script" ${state.scriptGenerated ? 'style="display:none"' : ''}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
         Gerar Roteiro
+      </button>
+    </div>
+    <div class="script-ai-tools" id="script-ai-tools" ${!state.scriptGenerated ? 'style="display:none"' : ''}>
+      <button class="btn btn-ghost btn-sm" id="btn-gen-hook">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>
+        ✦ Gerar Hook
+      </button>
+      <button class="btn btn-ghost btn-sm" id="btn-improve-script">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        ✦ Melhorar
       </button>
     </div>
   </div>
@@ -376,108 +473,91 @@ Comece hoje. Com o que você tem. Onde você está.`,
 </div>`;
   }
 
-  /* ── Step 3: Voz ─────────────────────────────────────── */
-  function renderStep3() {
+  /* ── Step 4: Voz + Visual ───────────────────────────── */
+  function renderStep4() {
     return `
 <div class="step-section">
   <div class="step-head">
-    <h2 class="step-title">Escolha a <span class="grad-text">Voz</span></h2>
-    <p class="step-sub">Selecione a voz para narrar o roteiro</p>
+    <h2 class="step-title">Voz & <span class="grad-text">Visual</span></h2>
+    <p class="step-sub">Configure narração e estilo visual do vídeo</p>
   </div>
 
-  <div class="voices-grid">
-    ${VOICES.map(v => `
-      <div class="voice-card ${state.voice === v.id ? 'voice-selected' : ''}" data-voice="${v.id}">
-        <div class="voice-avatar">${v.name[0]}</div>
-        <div class="voice-info">
-          <div class="voice-name">${v.name}</div>
-          <div class="voice-meta">${v.gender} · ${v.style}</div>
-        </div>
-        <div class="voice-bars ${state.voice === v.id ? 'bars-active' : ''}">
-          ${v.bars.map(h => `<div class="bar" style="--bh:${h}px"></div>`).join('')}
-        </div>
-      </div>`).join('')}
+  <div class="tab4-nav">
+    <button class="tab4-btn ${state.activeTab4 === 'voz' ? 'tab4-active' : ''}" data-tab4="voz">🎙️ Voz</button>
+    <button class="tab4-btn ${state.activeTab4 === 'visual' ? 'tab4-active' : ''}" data-tab4="visual">🎨 Visual</button>
   </div>
 
-  <div class="voice-settings">
-    <div class="voice-setting-row">
-      <div class="voice-setting-group">
-        <label class="field-label">Velocidade da Fala</label>
-        <div class="slider-wrap">
-          <span class="slider-min">0.75x</span>
-          <input type="range" class="df-slider" id="voice-speed"
-            min="75" max="150" step="5" value="${Math.round(state.voiceSpeed * 100)}">
-          <span class="slider-max">1.5x</span>
-          <span class="slider-val" id="speed-val">${state.voiceSpeed.toFixed(2)}x</span>
-        </div>
+  ${state.activeTab4 === 'voz' ? renderTab4Voz() : renderTab4Visual()}
+</div>`;
+  }
+
+  function renderTab4Voz() {
+    return `
+<div class="voices-grid">
+  ${VOICES.map(v => `
+    <div class="voice-card ${state.voice === v.id ? 'voice-selected' : ''}" data-voice="${v.id}">
+      <div class="voice-avatar">${v.name[0]}</div>
+      <div class="voice-info">
+        <div class="voice-name">${v.name}</div>
+        <div class="voice-meta">${v.gender} · ${v.style}</div>
       </div>
-      <div class="voice-setting-group">
-        <label class="field-label">Tom / Energia</label>
-        <div class="tone-options">
-          ${['calmo', 'neutro', 'energético', 'empolgado'].map(t => `
-            <button class="tone-btn ${state.voiceTone === t ? 'tone-active' : ''}" data-tone="${t}">
-              ${t}
-            </button>`).join('')}
-        </div>
+      <div class="voice-bars ${state.voice === v.id ? 'bars-active' : ''}">
+        ${v.bars.map(h => `<div class="bar" style="--bh:${h}px"></div>`).join('')}
+      </div>
+    </div>`).join('')}
+</div>
+<div class="voice-settings">
+  <div class="voice-setting-row">
+    <div class="voice-setting-group">
+      <label class="field-label">Velocidade da Fala</label>
+      <div class="slider-wrap">
+        <span class="slider-min">0.75x</span>
+        <input type="range" class="df-slider" id="voice-speed" min="75" max="150" step="5" value="${Math.round(state.voiceSpeed * 100)}">
+        <span class="slider-max">1.5x</span>
+        <span class="slider-val" id="speed-val">${state.voiceSpeed.toFixed(2)}x</span>
+      </div>
+    </div>
+    <div class="voice-setting-group">
+      <label class="field-label">Tom / Energia</label>
+      <div class="tone-options">
+        ${['calmo','neutro','energético','empolgado'].map(t => `
+          <button class="tone-btn ${state.voiceTone === t ? 'tone-active' : ''}" data-tone="${t}">${t}</button>`).join('')}
       </div>
     </div>
   </div>
 </div>`;
   }
 
-  /* ── Step 4: Visual ──────────────────────────────────── */
-  function renderStep4() {
+  function renderTab4Visual() {
     return `
-<div class="step-section">
-  <div class="step-head">
-    <h2 class="step-title">Estilo <span class="grad-text">Visual</span></h2>
-    <p class="step-sub">Configure o visual do vídeo</p>
+<div class="visual-section">
+  <label class="field-label">Background</label>
+  <div class="bg-grid">
+    ${BG_PRESETS.map(bg => `
+      <div class="bg-preset ${state.bgPreset === bg.id ? 'bg-selected' : ''}" data-bg="${bg.id}" style="background:${bg.css}">
+        <span class="bg-label">${bg.label}</span>
+        ${state.bgPreset === bg.id ? `<div class="bg-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>` : ''}
+      </div>`).join('')}
   </div>
-
-  <div class="visual-section">
-    <label class="field-label">Background</label>
-    <div class="bg-grid">
-      ${BG_PRESETS.map(bg => `
-        <div class="bg-preset ${state.bgPreset === bg.id ? 'bg-selected' : ''}" data-bg="${bg.id}"
-             style="background:${bg.css}">
-          <span class="bg-label">${bg.label}</span>
-          ${state.bgPreset === bg.id ? `<div class="bg-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>` : ''}
-        </div>`).join('')}
-    </div>
+</div>
+<div class="visual-section">
+  <label class="field-label">Transições</label>
+  <div class="transitions-grid">
+    ${TRANSITIONS.map(t => `
+      <button class="transition-btn ${state.transition === t.id ? 'trans-active' : ''}" data-trans="${t.id}">
+        <span class="trans-icon">${t.icon}</span>
+        <span>${t.label}</span>
+      </button>`).join('')}
   </div>
-
-  <div class="visual-section">
-    <label class="field-label">Transições</label>
-    <div class="transitions-grid">
-      ${TRANSITIONS.map(t => `
-        <button class="transition-btn ${state.transition === t.id ? 'trans-active' : ''}" data-trans="${t.id}">
-          <span class="trans-icon">${t.icon}</span>
-          <span>${t.label}</span>
-        </button>`).join('')}
-    </div>
+</div>
+<div class="visual-toggles">
+  <div class="toggle-row">
+    <div><div class="toggle-label">Legendas Automáticas</div><div class="toggle-sub">Sincronizadas com a narração</div></div>
+    <label class="toggle-switch"><input type="checkbox" id="tog-captions" ${state.captions ? 'checked' : ''}><span class="toggle-track"><span class="toggle-thumb"></span></span></label>
   </div>
-
-  <div class="visual-toggles">
-    <div class="toggle-row">
-      <div>
-        <div class="toggle-label">Legendas Automáticas</div>
-        <div class="toggle-sub">Exibe legendas sincronizadas com a narração</div>
-      </div>
-      <label class="toggle-switch">
-        <input type="checkbox" id="tog-captions" ${state.captions ? 'checked' : ''}>
-        <span class="toggle-track"><span class="toggle-thumb"></span></span>
-      </label>
-    </div>
-    <div class="toggle-row">
-      <div>
-        <div class="toggle-label">Avatar de IA</div>
-        <div class="toggle-sub">Adiciona apresentador virtual gerado por IA</div>
-      </div>
-      <label class="toggle-switch">
-        <input type="checkbox" id="tog-avatar" ${state.avatar ? 'checked' : ''}>
-        <span class="toggle-track"><span class="toggle-thumb"></span></span>
-      </label>
-    </div>
+  <div class="toggle-row">
+    <div><div class="toggle-label">Avatar de IA</div><div class="toggle-sub">Apresentador virtual gerado por IA</div></div>
+    <label class="toggle-switch"><input type="checkbox" id="tog-avatar" ${state.avatar ? 'checked' : ''}><span class="toggle-track"><span class="toggle-thumb"></span></span></label>
   </div>
 </div>`;
   }
@@ -640,9 +720,28 @@ Comece hoje. Com o que você tem. Onde você está.`,
       return;
     }
 
+    // IA Providers
+    const vp = e.target.closest('[data-video-provider]');
+    if (vp) {
+      state.aiVideoProvider = vp.dataset.videoProvider;
+      const provider = window.DFData.aiVideoProviders.find(p => p.id === state.aiVideoProvider);
+      if (provider?.models[0]) state.aiVideoModel = provider.models[0].id;
+      refreshContent(); return;
+    }
+    const tp = e.target.closest('[data-thumb-provider]');
+    if (tp) { state.aiThumbProvider = tp.dataset.thumbProvider; refreshContent(); return; }
+    const lp = e.target.closest('[data-llm]');
+    if (lp) { state.aiSeoLLM = lp.dataset.llm; refreshContent(); return; }
+
     // Botão Gerar Script
     if (e.target.closest('#btn-gen-script')) { generateScript(); return; }
     if (e.target.closest('#btn-regen')) { state.scriptGenerated = false; state.script = ''; generateScript(); return; }
+    if (e.target.closest('#btn-gen-hook')) { generateHook(); return; }
+    if (e.target.closest('#btn-improve-script')) { improveScript(); return; }
+
+    // Tab4
+    const tab4 = e.target.closest('[data-tab4]');
+    if (tab4) { state.activeTab4 = tab4.dataset.tab4; refreshContent(); return; }
 
     // Voz
     const vc = e.target.closest('.voice-card');
@@ -704,6 +803,9 @@ Comece hoje. Com o que você tem. Onde você está.`,
 
   function handleChange(e) {
     if (!document.getElementById('wizard-content')) return;
+    if (e.target.id === 'ai-model-select')    state.aiVideoModel = e.target.value;
+    if (e.target.id === 'ai-duration-select') state.aiVideoDuration = parseInt(e.target.value);
+    if (e.target.id === 'ai-ratio-select')    state.aiVideoRatio = e.target.value;
     if (e.target.id === 'tog-captions') state.captions = e.target.checked;
     if (e.target.id === 'tog-avatar')   state.avatar   = e.target.checked;
     if (e.target.id === 'yt-channel')   state.ytChannel = parseInt(e.target.value);
@@ -835,6 +937,47 @@ Comece hoje. Com o que você tem. Onde você está.`,
       }
       type();
     }, 3000);
+  }
+
+  async function generateHook() {
+    const btn = document.getElementById('btn-gen-hook');
+    if (btn) btn.textContent = 'Gerando...';
+    try {
+      const hook = await window.DFAi.callLLM(
+        state.aiSeoLLM,
+        `Crie uma abertura de gancho (hook) impactante para um vídeo sobre: "${state.topic}" no nicho de ${state.niche}. Máximo 3 frases. Retorne apenas o texto do hook, sem explicações.`
+      );
+      const ta = document.getElementById('script-ta');
+      if (ta) {
+        state.script = hook + '\n\n' + ta.value;
+        ta.value = state.script;
+      }
+      window.toast('Hook gerado e inserido no início!', 'success');
+    } catch (err) {
+      window.toast('Erro ao gerar hook: ' + err.message, 'error');
+    } finally {
+      if (btn) btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg> ✦ Gerar Hook';
+    }
+  }
+
+  async function improveScript() {
+    const ta = document.getElementById('script-ta');
+    if (!ta || !ta.value.trim()) { window.toast('Escreva ou gere um roteiro primeiro!', 'warning'); return; }
+    const btn = document.getElementById('btn-improve-script');
+    if (btn) btn.textContent = 'Melhorando...';
+    try {
+      const improved = await window.DFAi.callLLM(
+        state.aiSeoLLM,
+        `Melhore o seguinte roteiro de vídeo para YouTube. Torne-o mais envolvente, com melhor ritmo e CTAs claros. Mantenha o idioma português. Retorne apenas o roteiro melhorado:\n\n${ta.value}`
+      );
+      state.script = improved;
+      ta.value = improved;
+      window.toast('Roteiro melhorado!', 'success');
+    } catch (err) {
+      window.toast('Erro ao melhorar roteiro: ' + err.message, 'error');
+    } finally {
+      if (btn) btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> ✦ Melhorar';
+    }
   }
 
   /* ── Enviar para Fila ────────────────────────────────── */
@@ -1045,6 +1188,30 @@ Comece hoje. Com o que você tem. Onde você está.`,
 .confirm-estimate, .confirm-credits { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-muted); }
 .confirm-estimate svg, .confirm-credits svg { width:15px; height:15px; color:var(--green); flex-shrink:0; }
 .confirm-estimate strong, .confirm-credits strong { color:var(--text); }
+
+/* IA & Produção */
+.ia-provider-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+.ia-card { display:flex; align-items:center; gap:12px; padding:14px; background:var(--bg-card); border:1px solid var(--border); border-radius:10px; cursor:pointer; transition:border-color .2s; }
+.ia-card.ia-selected { border-color:var(--green); background:rgba(74,222,128,.06); }
+.ia-icon { font-size:22px; flex-shrink:0; }
+.ia-info { flex:1; }
+.ia-name { font-size:13px; font-weight:600; color:var(--text); }
+.ia-desc { font-size:11px; color:var(--text-muted); margin-top:2px; }
+.ia-cost { font-size:10px; color:var(--yellow); font-family:var(--font-display); white-space:nowrap; }
+.ia-thumb-grid, .ia-llm-grid { display:flex; gap:8px; flex-wrap:wrap; }
+.ia-thumb-card, .ia-llm-card { display:flex; align-items:center; gap:6px; padding:8px 14px; background:var(--bg-card); border:1px solid var(--border); border-radius:8px; cursor:pointer; font-size:12px; color:var(--text-muted); transition:all .2s; }
+.ia-thumb-card.ia-selected, .ia-llm-card.ia-selected { border-color:var(--green); color:var(--green); background:rgba(74,222,128,.06); }
+.ia-row { display:flex; gap:12px; }
+.ia-section { margin-bottom:18px; }
+.ia-keys-status { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+.key-badge { padding:3px 10px; border-radius:4px; font-size:11px; font-family:var(--font-display); }
+.key-ok { background:rgba(74,222,128,.15); border:1px solid rgba(74,222,128,.3); color:var(--green); }
+.key-missing { background:rgba(239,68,68,.1); border:1px solid rgba(239,68,68,.3); color:#ef4444; }
+
+/* Tab4 Voz+Visual */
+.tab4-nav { display:flex; gap:2px; background:var(--bg-card); border-radius:8px; padding:3px; margin-bottom:20px; }
+.tab4-btn { flex:1; padding:8px; background:transparent; border:none; color:var(--text-muted); border-radius:6px; cursor:pointer; font-size:12px; font-family:var(--font-body); transition:all .2s; }
+.tab4-btn.tab4-active { background:rgba(74,222,128,.12); color:var(--green); font-weight:600; }
 </style>`;
   }
 
