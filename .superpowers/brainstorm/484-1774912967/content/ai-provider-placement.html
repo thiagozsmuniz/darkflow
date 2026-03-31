@@ -1,0 +1,42 @@
+<h2>Onde fica a seleção de IA no wizard?</h2>
+<p class="subtitle">Como o usuário escolhe qual API/modelo vai gerar o vídeo, thumbnail e metadados SEO</p>
+
+<div class="options">
+
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Novo Passo no Wizard — "IA & Produção"</h3>
+      <p>Um passo dedicado (ex: Passo 1 ou 2) onde o usuário escolhe o provedor de vídeo (RunwayML, fal.ai, Veo2...), o modelo de thumbnail (DALL·E, Ideogram...) e o motor de SEO (Claude, GPT-4o...). Fica salvo no estado do wizard.</p>
+      <div class="pros-cons" style="margin-top:10px">
+        <div class="pros"><h4>Prós</h4><ul><li>Visível e explícito</li><li>Fácil de editar por vídeo</li></ul></div>
+        <div class="cons"><h4>Contras</h4><ul><li>Aumenta wizard para 7+ passos</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Painel Lateral Recolhível — "Config de IA"</h3>
+      <p>Um painel que aparece à direita do wizard em todos os passos. O usuário pode trocar de modelo a qualquer momento sem interromper o fluxo. Ícone de engrenagem na topbar abre/fecha.</p>
+      <div class="pros-cons" style="margin-top:10px">
+        <div class="pros"><h4>Prós</h4><ul><li>Não quebra fluxo</li><li>Sempre acessível</li></ul></div>
+        <div class="cons"><h4>Contras</h4><ul><li>UI mais complexa</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Config Global em Configurações + Override por Vídeo</h3>
+      <p>O usuário define o provedor padrão nas Configurações (Etapa 8). No wizard, cada passo relevante mostra um chip pequeno com o modelo atual + botão de troca rápida se quiser sobrescrever só neste vídeo.</p>
+      <div class="pros-cons" style="margin-top:10px">
+        <div class="pros"><h4>Prós</h4><ul><li>Wizard limpo</li><li>Usuários avançados têm controle</li></ul></div>
+        <div class="cons"><h4>Contras</h4><ul><li>Menos óbvio para iniciantes</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+</div>

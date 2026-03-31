@@ -1,0 +1,1007 @@
+/* ============================================================
+   DARFLOW — View: Criar Vídeo (Wizard 6 Steps)
+   ============================================================ */
+
+(function () {
+  const { fmtCurrency, statusBadge } = window.DFComponents;
+
+  /* ── Constantes ─────────────────────────────────────────── */
+  const NICHES = [
+    { id: 'financas',    label: 'Finanças',     icon: '💰', color: '#facc15' },
+    { id: 'tecnologia',  label: 'Tecnologia',   icon: '💻', color: '#4ade80' },
+    { id: 'saude',       label: 'Saúde',         icon: '🏥', color: '#34d399' },
+    { id: 'educacao',    label: 'Educação',      icon: '📚', color: '#60a5fa' },
+    { id: 'lifestyle',   label: 'Lifestyle',    icon: '✨', color: '#a78bfa' },
+    { id: 'motivacional',label: 'Motivacional', icon: '💪', color: '#f97316' },
+    { id: 'culinaria',   label: 'Culinária',    icon: '🍕', color: '#fb7185' },
+    { id: 'noticias',    label: 'Notícias',     icon: '🌍', color: '#38bdf8' },
+  ];
+
+  const VOICES = [
+    { id: 'ana',     name: 'Ana',     gender: 'Feminina',  style: 'Natural',       lang: 'pt-BR', bars: [3,5,4,7,6,8,5,4,6,7,5,3,6,8,4] },
+    { id: 'carlos',  name: 'Carlos',  gender: 'Masculino', style: 'Profissional',  lang: 'pt-BR', bars: [5,7,6,8,7,9,6,7,8,6,5,7,6,8,7] },
+    { id: 'sofia',   name: 'Sofia',   gender: 'Feminina',  style: 'Entusiasmada',  lang: 'pt-BR', bars: [6,8,7,9,8,7,9,8,6,9,7,8,9,7,8] },
+    { id: 'rafael',  name: 'Rafael',  gender: 'Masculino', style: 'Casual',        lang: 'pt-BR', bars: [4,5,4,6,5,4,6,5,4,5,6,4,5,4,5] },
+    { id: 'isabela', name: 'Isabela', gender: 'Feminina',  style: 'Calma',         lang: 'pt-BR', bars: [3,4,3,5,4,3,4,5,3,4,3,5,4,3,4] },
+    { id: 'marcos',  name: 'Marcos',  gender: 'Masculino', style: 'Energético',    lang: 'pt-BR', bars: [7,9,8,9,7,9,8,7,9,8,9,7,8,9,8] },
+  ];
+
+  const BG_PRESETS = [
+    { id: 'grad-dark',   label: 'Dark Tech',    css: 'linear-gradient(135deg,#040d04,#0d2010)' },
+    { id: 'grad-green',  label: 'Verde Neon',   css: 'linear-gradient(135deg,#052e16,#166534)' },
+    { id: 'grad-gold',   label: 'Ouro',         css: 'linear-gradient(135deg,#1c1002,#78350f)' },
+    { id: 'grad-blue',   label: 'Oceano',       css: 'linear-gradient(135deg,#0c1a3a,#1e3a8a)' },
+    { id: 'grad-purple', label: 'Galáxia',      css: 'linear-gradient(135deg,#1a0533,#4c1d95)' },
+    { id: 'grad-sunset', label: 'Pôr do Sol',   css: 'linear-gradient(135deg,#450a0a,#9a3412)' },
+    { id: 'particles',   label: 'Partículas',   css: 'radial-gradient(ellipse at 30% 50%,#0a2010,#040d04)' },
+    { id: 'abstract',    label: 'Abstrato',     css: 'conic-gradient(from 180deg,#0d2010,#0c1a3a,#1a0533,#0d2010)' },
+  ];
+
+  const TRANSITIONS = [
+    { id: 'smooth',  label: 'Suave',     icon: '〰️' },
+    { id: 'cut',     label: 'Corte',     icon: '✂️' },
+    { id: 'zoom',    label: 'Zoom',      icon: '🔍' },
+    { id: 'slide',   label: 'Deslize',   icon: '➡️' },
+    { id: 'fade',    label: 'Fade',      icon: '🌫️' },
+    { id: 'flip',    label: 'Flip 3D',   icon: '🔄' },
+  ];
+
+  const SCRIPTS = {
+    financas: `# 7 Segredos Financeiros que os Ricos Não Contam
+
+Você sabia que 90% das pessoas passam a vida toda sem aprender os fundamentos básicos das finanças pessoais? Hoje vou revelar os 7 segredos que a elite financeira guarda a sete chaves.
+
+**Segredo #1: Pague-se Primeiro**
+Antes de pagar qualquer conta, separe pelo menos 20% da sua renda para investimentos. Isso é o que os milionários fazem — automaticamente, sem pensar duas vezes.
+
+**Segredo #2: O Poder dos Juros Compostos**
+Einstein chamou os juros compostos de "a oitava maravilha do mundo". R$500 investidos por mês a 1% ao mês se tornam R$1.200.000 em 30 anos. O tempo é seu maior aliado.
+
+**Segredo #3: Fontes de Renda Múltiplas**
+A maioria dos milionários tem pelo menos 7 fontes de renda. Não dependa de um único salário. Diversifique com renda passiva, investimentos e negócios paralelos.
+
+**Segredo #4: Ativos vs. Passivos**
+Ricos compram ativos — coisas que colocam dinheiro no bolso. Pobres compram passivos — coisas que tiram dinheiro do bolso. Antes de qualquer compra, pergunte: isso me gera ou me custa dinheiro?
+
+**Segredo #5: Educação Financeira Contínua**
+Invista pelo menos 1 hora por dia aprendendo sobre dinheiro. Livros, podcasts, cursos. O melhor investimento que você pode fazer é em você mesmo.
+
+**Segredo #6: A Regra dos 72**
+Divida 72 pela taxa de retorno anual do seu investimento para saber em quantos anos seu dinheiro dobra. A 10% ao ano, seu dinheiro dobra em 7,2 anos.
+
+**Segredo #7: Pense em Décadas, Não em Meses**
+Os maiores patrimônios foram construídos com paciência e consistência. Não existe fórmula mágica — existe disciplina e tempo.
+
+Se este conteúdo te ajudou, deixa seu like e se inscreve no canal. Novo vídeo toda semana com estratégias práticas para transformar sua vida financeira.`,
+
+    tecnologia: `# Como a Inteligência Artificial Vai Mudar Tudo em 2026
+
+Estamos vivendo a maior revolução tecnológica da história da humanidade. E ela está acontecendo agora, em tempo real, enquanto você assiste a este vídeo.
+
+**O que está mudando agora mesmo**
+Empresas como Google, OpenAI e Anthropic estão lançando modelos de IA que superam humanos em tarefas específicas. Programação, redação, análise de dados, diagnóstico médico — nada está imune.
+
+**Os 5 setores mais afetados**
+Primeiro: atendimento ao cliente. Chatbots já resolvem 80% das demandas sem intervenção humana. Segundo: desenvolvimento de software — ferramentas de IA geram código funcional em segundos. Terceiro: marketing e criação de conteúdo, exatamente como este vídeo que você está assistindo agora.
+
+**O que você deve fazer hoje**
+Não fuja da IA — abrace ela. Aprenda a usar as ferramentas disponíveis. Quem dominar a IA nos próximos 2 anos vai estar muito à frente de quem ignorar essa revolução.
+
+**As profissões do futuro**
+Engenheiro de prompts, curador de IA, especialista em ética de dados. Habilidades humanas como criatividade, empatia e pensamento crítico vão se valorizar ainda mais.
+
+O futuro não vai esperar por quem não está preparado. Se inscreva no canal para ficar por dentro de todas as novidades do mundo tech.`,
+
+    saude: `# 10 Hábitos que Vão Transformar sua Saúde em 30 Dias
+
+A diferença entre uma pessoa saudável e uma doente geralmente não está na genética — está nos hábitos diários. Hoje vou te mostrar 10 mudanças simples com impacto científico comprovado.
+
+**Hábito 1: Beba Água ao Acordar**
+Antes do café, tome 500ml de água. Seu corpo passa 7-8 horas sem hidratação. Esse simples hábito melhora o metabolismo em até 30% nas primeiras horas do dia.
+
+**Hábito 2: Caminhe 30 Minutos por Dia**
+Não precisa de academia. Caminhada reduz risco de diabetes em 50%, melhora saúde cardiovascular e libera endorfina — o hormônio da felicidade.
+
+**Hábito 3: Durma entre 7 e 9 horas**
+O sono é quando seu corpo repara tecidos, consolida memórias e regula hormônios. Dormir menos de 6 horas aumenta risco de obesidade, diabetes e doenças cardíacas.
+
+Esses são apenas os 3 primeiros. No vídeo completo mostro todos os 10 hábitos com explicação científica detalhada. Se inscreve no canal e ativa o sininho para não perder.`,
+
+    motivacional: `# Sua Vida Muda Quando Você Para de Esperar Condições Perfeitas
+
+Quantas vezes você disse "vou começar quando..."? Quando tiver mais dinheiro. Quando terminar este projeto. Quando os filhos crescerem. Quando o momento for certo.
+
+O momento certo nunca vai chegar. E sabe por quê? Porque o único momento que existe é agora.
+
+**A paralisia da perfeição mata mais sonhos do que o fracasso**
+A maioria das pessoas nunca começa porque tem medo de não ser perfeita. Mas a pessoa de sucesso não é aquela que nunca falha — é aquela que falha, aprende e continua.
+
+**O segredo dos que chegam lá**
+Não é talento. Não é sorte. É consistência. Fazer uma coisa pequena todo dia, mesmo sem vontade, mesmo quando ninguém está olhando. É isso que separa quem sonha de quem realiza.
+
+Comece hoje. Com o que você tem. Onde você está.`,
+  };
+
+  /* ── Estado do wizard ───────────────────────────────── */
+  let state = {
+    step: 1,
+    niche: null,
+    topic: '',
+    script: '',
+    scriptGenerated: false,
+    voice: 'ana',
+    voiceSpeed: 1.0,
+    voiceTone: 'neutro',
+    bgPreset: 'grad-dark',
+    transition: 'smooth',
+    captions: true,
+    captionFont: 'syne',
+    captionColor: 'white',
+    avatar: false,
+    ytTitle: '',
+    ytDesc: '',
+    ytTags: [],
+    ytTagInput: '',
+    ytVisibility: 'public',
+    ytChannel: 1,
+    ytSchedule: 'now',
+    ytDate: '',
+    ytTime: '10:00',
+  };
+
+  let typewriterTimer = null;
+
+  const STEP_LABELS = ['Nicho', 'Roteiro', 'Voz', 'Visual', 'YouTube', 'Confirmar'];
+
+  /* ════════════════════════════════════════════════════════
+     RENDER PRINCIPAL
+     ════════════════════════════════════════════════════════ */
+  function render() {
+    return `
+<div class="wizard-view view-enter">
+  ${renderStyles()}
+  ${renderStepIndicator()}
+  <div class="wizard-body">
+    <div class="wizard-content" id="wizard-content">
+      ${renderStep(state.step)}
+    </div>
+    ${renderNavigation()}
+  </div>
+</div>`;
+  }
+
+  /* ── Step Indicator ─────────────────────────────────── */
+  function renderStepIndicator() {
+    return `
+<div class="step-indicator">
+  ${STEP_LABELS.map((label, i) => {
+    const n = i + 1;
+    const done    = n < state.step;
+    const active  = n === state.step;
+    const cls     = done ? 'step-done' : active ? 'step-active' : 'step-pending';
+    return `
+      ${i > 0 ? `<div class="step-connector ${done ? 'connector-done' : ''}"></div>` : ''}
+      <div class="step-bubble-wrap ${cls}" data-jump="${n}">
+        <div class="step-bubble">
+          ${done
+            ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>`
+            : n}
+        </div>
+        <span class="step-label">${label}</span>
+      </div>`;
+  }).join('')}
+</div>`;
+  }
+
+  /* ── Navigation Buttons ─────────────────────────────── */
+  function renderNavigation() {
+    const isFirst = state.step === 1;
+    const isLast  = state.step === 6;
+    return `
+<div class="wizard-nav">
+  <button class="btn btn-ghost" id="btn-prev" ${isFirst ? 'disabled' : ''}>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+    Voltar
+  </button>
+  <div class="wizard-nav-center">
+    <span class="wizard-step-info">Passo ${state.step} de 6</span>
+  </div>
+  ${isLast
+    ? `<button class="btn btn-primary" id="btn-submit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 2 11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        Enviar para Fila
+       </button>`
+    : `<button class="btn btn-primary" id="btn-next">
+        Próximo
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+       </button>`
+  }
+</div>`;
+  }
+
+  /* ════════════════════════════════════════════════════════
+     STEPS
+     ════════════════════════════════════════════════════════ */
+  function renderStep(n) {
+    const steps = [null, renderStep1, renderStep2, renderStep3, renderStep4, renderStep5, renderStep6];
+    return steps[n] ? steps[n]() : '';
+  }
+
+  /* ── Step 1: Nicho & Tópico ─────────────────────────── */
+  function renderStep1() {
+    const suggestions = {
+      financas:     ['Como sair das dívidas em 90 dias', '7 investimentos para iniciantes', 'Renda passiva do zero'],
+      tecnologia:   ['IA que está mudando o mercado em 2026', 'Apps que vão transformar sua vida', '5 ferramentas gratuitas de IA'],
+      saude:        ['Hábitos que mudam sua saúde em 30 dias', 'Alimentos que aumentam energia', 'Como dormir melhor'],
+      educacao:     ['Técnicas de estudo que funcionam', 'Como aprender qualquer coisa rápido', 'Método Pomodoro explicado'],
+      lifestyle:    ['Rotina matinal de alta performance', 'Minimalismo: viva com menos', 'Produtividade sem burnout'],
+      motivacional: ['Por que você não conquista seus objetivos', 'O poder da disciplina', 'Como mudar sua mentalidade'],
+      culinaria:    ['Receitas rápidas para a semana', '5 pratos saudáveis em 20 min', 'Meal prep para iniciantes'],
+      noticias:     ['As 5 maiores notícias da semana', 'O que mudou no mercado hoje', 'Resumo das principais tendências'],
+    };
+    const tips = state.niche ? (suggestions[state.niche] || []) : [];
+
+    return `
+<div class="step-section">
+  <div class="step-head">
+    <h2 class="step-title">Escolha o <span class="grad-text">Nicho</span></h2>
+    <p class="step-sub">Selecione o nicho do vídeo e informe o tópico específico</p>
+  </div>
+
+  <div class="niche-grid">
+    ${NICHES.map(n => `
+      <div class="niche-card ${state.niche === n.id ? 'niche-selected' : ''}"
+           data-niche="${n.id}" style="--niche-color:${n.color}">
+        <span class="niche-emoji">${n.icon}</span>
+        <span class="niche-label">${n.label}</span>
+      </div>`).join('')}
+  </div>
+
+  <div class="topic-section">
+    <label class="field-label">Tópico do Vídeo</label>
+    <div class="topic-input-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input
+        type="text"
+        id="topic-input"
+        class="topic-input"
+        placeholder="Ex: Como investir R$500 por mês e ficar rico..."
+        value="${state.topic}"
+        maxlength="120"
+      />
+      <span class="char-count" id="topic-count">${state.topic.length}/120</span>
+    </div>
+
+    ${tips.length ? `
+      <div class="suggestions">
+        <span class="suggestions-label">Sugestões:</span>
+        ${tips.map(t => `<button class="suggestion-chip" data-tip="${t}">${t}</button>`).join('')}
+      </div>` : ''}
+  </div>
+</div>`;
+  }
+
+  /* ── Step 2: Script ─────────────────────────────────── */
+  function renderStep2() {
+    const nicheLabel = NICHES.find(n => n.id === state.niche)?.label || 'Geral';
+    return `
+<div class="step-section">
+  <div class="step-head">
+    <h2 class="step-title">Roteiro com <span class="grad-text">IA</span></h2>
+    <p class="step-sub">Gere e edite o roteiro do seu vídeo</p>
+  </div>
+
+  <div class="script-toolbar">
+    <div class="script-meta">
+      <span class="badge badge-green">${nicheLabel}</span>
+      <span class="script-topic-tag">${state.topic || 'Tópico não definido'}</span>
+    </div>
+    <div class="script-actions">
+      <button class="btn btn-secondary" id="btn-regen" ${!state.scriptGenerated ? 'disabled' : ''}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        Regenerar
+      </button>
+      <button class="btn btn-primary" id="btn-gen-script" ${state.scriptGenerated ? 'style="display:none"' : ''}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Gerar Roteiro
+      </button>
+    </div>
+  </div>
+
+  <div class="script-box" id="script-box">
+    ${state.scriptGenerated
+      ? `<textarea class="script-textarea" id="script-ta" spellcheck="false">${state.script}</textarea>`
+      : `<div class="script-empty">
+           <div class="script-empty-icon">
+             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+           </div>
+           <p>Clique em <strong>Gerar Roteiro</strong> para criar o roteiro com IA</p>
+           <p class="script-empty-sub">Baseado no nicho e tópico selecionados</p>
+         </div>`}
+  </div>
+
+  ${state.scriptGenerated ? `
+    <div class="script-stats">
+      <span class="script-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>${state.script.split(/\s+/).filter(Boolean).length} palavras</span>
+      <span class="script-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>~${Math.round(state.script.split(/\s+/).filter(Boolean).length / 140)} min de vídeo</span>
+      <span class="script-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Gerado por IA</span>
+    </div>` : ''}
+</div>`;
+  }
+
+  /* ── Step 3: Voz ─────────────────────────────────────── */
+  function renderStep3() {
+    return `
+<div class="step-section">
+  <div class="step-head">
+    <h2 class="step-title">Escolha a <span class="grad-text">Voz</span></h2>
+    <p class="step-sub">Selecione a voz para narrar o roteiro</p>
+  </div>
+
+  <div class="voices-grid">
+    ${VOICES.map(v => `
+      <div class="voice-card ${state.voice === v.id ? 'voice-selected' : ''}" data-voice="${v.id}">
+        <div class="voice-avatar">${v.name[0]}</div>
+        <div class="voice-info">
+          <div class="voice-name">${v.name}</div>
+          <div class="voice-meta">${v.gender} · ${v.style}</div>
+        </div>
+        <div class="voice-bars ${state.voice === v.id ? 'bars-active' : ''}">
+          ${v.bars.map(h => `<div class="bar" style="--bh:${h}px"></div>`).join('')}
+        </div>
+      </div>`).join('')}
+  </div>
+
+  <div class="voice-settings">
+    <div class="voice-setting-row">
+      <div class="voice-setting-group">
+        <label class="field-label">Velocidade da Fala</label>
+        <div class="slider-wrap">
+          <span class="slider-min">0.75x</span>
+          <input type="range" class="df-slider" id="voice-speed"
+            min="75" max="150" step="5" value="${Math.round(state.voiceSpeed * 100)}">
+          <span class="slider-max">1.5x</span>
+          <span class="slider-val" id="speed-val">${state.voiceSpeed.toFixed(2)}x</span>
+        </div>
+      </div>
+      <div class="voice-setting-group">
+        <label class="field-label">Tom / Energia</label>
+        <div class="tone-options">
+          ${['calmo', 'neutro', 'energético', 'empolgado'].map(t => `
+            <button class="tone-btn ${state.voiceTone === t ? 'tone-active' : ''}" data-tone="${t}">
+              ${t}
+            </button>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>`;
+  }
+
+  /* ── Step 4: Visual ──────────────────────────────────── */
+  function renderStep4() {
+    return `
+<div class="step-section">
+  <div class="step-head">
+    <h2 class="step-title">Estilo <span class="grad-text">Visual</span></h2>
+    <p class="step-sub">Configure o visual do vídeo</p>
+  </div>
+
+  <div class="visual-section">
+    <label class="field-label">Background</label>
+    <div class="bg-grid">
+      ${BG_PRESETS.map(bg => `
+        <div class="bg-preset ${state.bgPreset === bg.id ? 'bg-selected' : ''}" data-bg="${bg.id}"
+             style="background:${bg.css}">
+          <span class="bg-label">${bg.label}</span>
+          ${state.bgPreset === bg.id ? `<div class="bg-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>` : ''}
+        </div>`).join('')}
+    </div>
+  </div>
+
+  <div class="visual-section">
+    <label class="field-label">Transições</label>
+    <div class="transitions-grid">
+      ${TRANSITIONS.map(t => `
+        <button class="transition-btn ${state.transition === t.id ? 'trans-active' : ''}" data-trans="${t.id}">
+          <span class="trans-icon">${t.icon}</span>
+          <span>${t.label}</span>
+        </button>`).join('')}
+    </div>
+  </div>
+
+  <div class="visual-toggles">
+    <div class="toggle-row">
+      <div>
+        <div class="toggle-label">Legendas Automáticas</div>
+        <div class="toggle-sub">Exibe legendas sincronizadas com a narração</div>
+      </div>
+      <label class="toggle-switch">
+        <input type="checkbox" id="tog-captions" ${state.captions ? 'checked' : ''}>
+        <span class="toggle-track"><span class="toggle-thumb"></span></span>
+      </label>
+    </div>
+    <div class="toggle-row">
+      <div>
+        <div class="toggle-label">Avatar de IA</div>
+        <div class="toggle-sub">Adiciona apresentador virtual gerado por IA</div>
+      </div>
+      <label class="toggle-switch">
+        <input type="checkbox" id="tog-avatar" ${state.avatar ? 'checked' : ''}>
+        <span class="toggle-track"><span class="toggle-thumb"></span></span>
+      </label>
+    </div>
+  </div>
+</div>`;
+  }
+
+  /* ── Step 5: YouTube ─────────────────────────────────── */
+  function renderStep5() {
+    const channels = window.DFData.channels;
+    const autoTitle = state.topic || 'Título do Vídeo';
+    if (!state.ytTitle) state.ytTitle = autoTitle;
+
+    return `
+<div class="step-section">
+  <div class="step-head">
+    <h2 class="step-title">Configurar <span class="grad-text">YouTube</span></h2>
+    <p class="step-sub">Defina as configurações de publicação</p>
+  </div>
+
+  <div class="yt-form">
+    <div class="field-group">
+      <label class="field-label">Título do Vídeo</label>
+      <input type="text" class="df-input" id="yt-title" value="${state.ytTitle}" maxlength="100" placeholder="Título otimizado para SEO...">
+      <span class="field-hint" id="title-count">${state.ytTitle.length}/100 caracteres</span>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Descrição</label>
+      <textarea class="df-textarea" id="yt-desc" rows="4" placeholder="Descrição detalhada do vídeo com palavras-chave...">${state.ytDesc}</textarea>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Tags</label>
+      <div class="tags-input-wrap" id="tags-wrap">
+        ${state.ytTags.map(t => `<span class="tag-chip">${t}<button class="tag-remove" data-tag="${t}">×</button></span>`).join('')}
+        <input type="text" class="tags-input" id="tag-input" placeholder="Digite e pressione Enter...">
+      </div>
+    </div>
+
+    <div class="yt-row-2">
+      <div class="field-group">
+        <label class="field-label">Canal</label>
+        <select class="df-select" id="yt-channel">
+          ${channels.map(c => `<option value="${c.id}" ${state.ytChannel === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Visibilidade</label>
+        <select class="df-select" id="yt-visibility">
+          <option value="public"   ${state.ytVisibility === 'public'   ? 'selected' : ''}>🌍 Público</option>
+          <option value="unlisted" ${state.ytVisibility === 'unlisted' ? 'selected' : ''}>🔗 Não listado</option>
+          <option value="private"  ${state.ytVisibility === 'private'  ? 'selected' : ''}>🔒 Privado</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Quando publicar?</label>
+      <div class="publish-options">
+        <label class="publish-opt ${state.ytSchedule === 'now' ? 'opt-active' : ''}">
+          <input type="radio" name="schedule" value="now" ${state.ytSchedule === 'now' ? 'checked' : ''}> Publicar agora
+        </label>
+        <label class="publish-opt ${state.ytSchedule === 'schedule' ? 'opt-active' : ''}">
+          <input type="radio" name="schedule" value="schedule" ${state.ytSchedule === 'schedule' ? 'checked' : ''}> Agendar
+        </label>
+      </div>
+      <div id="schedule-fields" style="${state.ytSchedule === 'schedule' ? '' : 'display:none'}">
+        <div class="yt-row-2" style="margin-top:10px">
+          <input type="date" class="df-input" id="yt-date" value="${state.ytDate}">
+          <input type="time" class="df-input" id="yt-time" value="${state.ytTime}">
+        </div>
+      </div>
+    </div>
+  </div>
+</div>`;
+  }
+
+  /* ── Step 6: Confirmar ───────────────────────────────── */
+  function renderStep6() {
+    const niche   = NICHES.find(n => n.id === state.niche);
+    const voice   = VOICES.find(v => v.id === state.voice);
+    const bg      = BG_PRESETS.find(b => b.id === state.bgPreset);
+    const channel = window.DFData.channels.find(c => c.id === state.ytChannel);
+    const trans   = TRANSITIONS.find(t => t.id === state.transition);
+
+    const items = [
+      { label: 'Nicho',      value: niche ? `${niche.icon} ${niche.label}` : '—',            icon: '🎯' },
+      { label: 'Tópico',     value: state.topic || '—',                                        icon: '📝' },
+      { label: 'Voz',        value: voice ? `${voice.name} — ${voice.style}` : '—',           icon: '🎙️' },
+      { label: 'Velocidade', value: state.voiceSpeed.toFixed(2) + 'x',                        icon: '⚡' },
+      { label: 'Background', value: bg ? bg.label : '—',                                       icon: '🎨' },
+      { label: 'Transição',  value: trans ? `${trans.icon} ${trans.label}` : '—',             icon: '🎬' },
+      { label: 'Legendas',   value: state.captions ? '✅ Ativado' : '❌ Desativado',           icon: '💬' },
+      { label: 'Avatar IA',  value: state.avatar ? '✅ Ativado' : '❌ Desativado',             icon: '🤖' },
+      { label: 'Canal',      value: channel ? channel.name : '—',                              icon: '📺' },
+      { label: 'Título YT',  value: state.ytTitle || '—',                                      icon: '🏷️' },
+      { label: 'Visibilidade', value: { public: '🌍 Público', unlisted: '🔗 Não listado', private: '🔒 Privado' }[state.ytVisibility], icon: '👁️' },
+      { label: 'Publicação', value: state.ytSchedule === 'now' ? '🚀 Imediatamente' : `📅 ${state.ytDate} às ${state.ytTime}`, icon: '🕐' },
+    ];
+
+    return `
+<div class="step-section">
+  <div class="step-head">
+    <h2 class="step-title">Tudo <span class="grad-text">Certo?</span></h2>
+    <p class="step-sub">Revise as configurações antes de enviar para a fila</p>
+  </div>
+
+  <div class="confirm-grid">
+    ${items.map(item => `
+      <div class="confirm-item">
+        <span class="confirm-icon">${item.icon}</span>
+        <div class="confirm-body">
+          <span class="confirm-label">${item.label}</span>
+          <span class="confirm-value">${item.value}</span>
+        </div>
+      </div>`).join('')}
+  </div>
+
+  <div class="confirm-cta">
+    <div class="confirm-estimate">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Tempo estimado de processamento: <strong>8–15 minutos</strong>
+    </div>
+    <div class="confirm-credits">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      Créditos necessários: <strong class="grad-text">150 créditos</strong>
+    </div>
+  </div>
+</div>`;
+  }
+
+  /* ════════════════════════════════════════════════════════
+     INIT — Event Listeners
+     ════════════════════════════════════════════════════════ */
+  function init() {
+    const content = document.getElementById('wizard-content');
+    if (!content) return;
+
+    document.addEventListener('click', handleClick);
+    document.addEventListener('input', handleInput);
+    document.addEventListener('change', handleChange);
+  }
+
+  function handleClick(e) {
+    if (!document.getElementById('wizard-content')) {
+      document.removeEventListener('click', handleClick);
+      document.removeEventListener('input', handleInput);
+      document.removeEventListener('change', handleChange);
+      return;
+    }
+
+    // Nicho
+    const niche = e.target.closest('.niche-card');
+    if (niche) { state.niche = niche.dataset.niche; refreshContent(); return; }
+
+    // Sugestão de tópico
+    const tip = e.target.closest('.suggestion-chip');
+    if (tip) {
+      state.topic = tip.dataset.tip;
+      const input = document.getElementById('topic-input');
+      if (input) { input.value = state.topic; refreshCount(); }
+      return;
+    }
+
+    // Botão Gerar Script
+    if (e.target.closest('#btn-gen-script')) { generateScript(); return; }
+    if (e.target.closest('#btn-regen')) { state.scriptGenerated = false; state.script = ''; generateScript(); return; }
+
+    // Voz
+    const vc = e.target.closest('.voice-card');
+    if (vc) { state.voice = vc.dataset.voice; refreshContent(); return; }
+
+    // Tom
+    const tone = e.target.closest('.tone-btn');
+    if (tone) { state.voiceTone = tone.dataset.tone; refreshContent(); return; }
+
+    // Background
+    const bg = e.target.closest('.bg-preset');
+    if (bg) { state.bgPreset = bg.dataset.bg; refreshContent(); return; }
+
+    // Transição
+    const trans = e.target.closest('[data-trans]');
+    if (trans) { state.transition = trans.dataset.trans; refreshContent(); return; }
+
+    // Tag remove
+    const tagRm = e.target.closest('.tag-remove');
+    if (tagRm) { state.ytTags = state.ytTags.filter(t => t !== tagRm.dataset.tag); refreshContent(); return; }
+
+    // Step jump
+    const bubble = e.target.closest('.step-bubble-wrap[data-jump]');
+    if (bubble) {
+      const n = parseInt(bubble.dataset.jump);
+      if (n < state.step) { state.step = n; fullRefresh(); }
+      return;
+    }
+
+    // Nav
+    if (e.target.closest('#btn-prev')) { if (state.step > 1) { state.step--; fullRefresh(); } return; }
+    if (e.target.closest('#btn-next')) { if (validateStep()) { collectStep(); state.step++; fullRefresh(); } return; }
+    if (e.target.closest('#btn-submit')) { submitToQueue(); return; }
+  }
+
+  function handleInput(e) {
+    if (!document.getElementById('wizard-content')) return;
+
+    if (e.target.id === 'topic-input') {
+      state.topic = e.target.value;
+      refreshCount();
+    }
+    if (e.target.id === 'script-ta') state.script = e.target.value;
+    if (e.target.id === 'voice-speed') {
+      state.voiceSpeed = e.target.value / 100;
+      const v = document.getElementById('speed-val');
+      if (v) v.textContent = state.voiceSpeed.toFixed(2) + 'x';
+    }
+    if (e.target.id === 'yt-title') {
+      state.ytTitle = e.target.value;
+      const c = document.getElementById('title-count');
+      if (c) c.textContent = `${state.ytTitle.length}/100 caracteres`;
+    }
+    if (e.target.id === 'yt-desc')  state.ytDesc    = e.target.value;
+    if (e.target.id === 'yt-date')  state.ytDate    = e.target.value;
+    if (e.target.id === 'yt-time')  state.ytTime    = e.target.value;
+    if (e.target.id === 'tag-input' && e.key === 'Enter') addTag(e.target.value.trim());
+  }
+
+  function handleChange(e) {
+    if (!document.getElementById('wizard-content')) return;
+    if (e.target.id === 'tog-captions') state.captions = e.target.checked;
+    if (e.target.id === 'tog-avatar')   state.avatar   = e.target.checked;
+    if (e.target.id === 'yt-channel')   state.ytChannel = parseInt(e.target.value);
+    if (e.target.id === 'yt-visibility') state.ytVisibility = e.target.value;
+    if (e.target.name === 'schedule') {
+      state.ytSchedule = e.target.value;
+      const sf = document.getElementById('schedule-fields');
+      if (sf) sf.style.display = state.ytSchedule === 'schedule' ? '' : 'none';
+    }
+  }
+
+  document.addEventListener('keydown', function onKey(e) {
+    if (!document.getElementById('wizard-content')) { document.removeEventListener('keydown', onKey); return; }
+    const tagInput = document.getElementById('tag-input');
+    if (e.target === tagInput && e.key === 'Enter') { addTag(tagInput.value.trim()); tagInput.value = ''; }
+  });
+
+  /* ── Helpers de UI ───────────────────────────────────── */
+  function refreshCount() {
+    const c = document.getElementById('topic-count');
+    if (c) c.textContent = `${state.topic.length}/120`;
+  }
+
+  function refreshContent() {
+    const c = document.getElementById('wizard-content');
+    if (!c) return;
+    c.innerHTML = renderStep(state.step) + document.querySelector('.wizard-nav')?.outerHTML.replace('wizard-nav','') || '';
+    const content = document.getElementById('wizard-content');
+    if (content) content.innerHTML = renderStep(state.step);
+    document.getElementById('wizard-content').innerHTML = renderStep(state.step);
+  }
+
+  function fullRefresh() {
+    const view = document.querySelector('.wizard-view');
+    if (!view) return;
+    view.innerHTML = renderStyles() + renderStepIndicator() + `
+      <div class="wizard-body">
+        <div class="wizard-content" id="wizard-content">${renderStep(state.step)}</div>
+        ${renderNavigation()}
+      </div>`;
+  }
+
+  function collectStep() {
+    if (state.step === 2) {
+      const ta = document.getElementById('script-ta');
+      if (ta) state.script = ta.value;
+    }
+  }
+
+  function validateStep() {
+    if (state.step === 1 && !state.niche) { window.toast('Selecione um nicho!', 'warning'); return false; }
+    if (state.step === 1 && !state.topic.trim()) { window.toast('Informe o tópico do vídeo!', 'warning'); return false; }
+    if (state.step === 2 && !state.scriptGenerated) { window.toast('Gere o roteiro antes de continuar!', 'warning'); return false; }
+    return true;
+  }
+
+  function addTag(tag) {
+    if (!tag || state.ytTags.includes(tag) || state.ytTags.length >= 10) return;
+    state.ytTags.push(tag);
+    const wrap = document.getElementById('tags-wrap');
+    const input = document.getElementById('tag-input');
+    if (wrap && input) {
+      const chip = document.createElement('span');
+      chip.className = 'tag-chip';
+      chip.innerHTML = `${tag}<button class="tag-remove" data-tag="${tag}">×</button>`;
+      wrap.insertBefore(chip, input);
+      input.value = '';
+    }
+  }
+
+  /* ── Geração de Script (typewriter) ─────────────────── */
+  function generateScript() {
+    const box = document.getElementById('script-box');
+    if (!box) return;
+
+    const btn = document.getElementById('btn-gen-script');
+    if (btn) { btn.disabled = true; btn.innerHTML = `<div class="spinner" style="width:14px;height:14px;border-width:2px;margin-right:6px"></div>Gerando...`; }
+
+    box.innerHTML = `
+      <div class="script-generating">
+        <div class="gen-spinner"></div>
+        <p class="gen-text" id="gen-text">Analisando tópico...</p>
+      </div>`;
+
+    const phases = ['Analisando tópico...', 'Estruturando roteiro...', 'Gerando conteúdo...', 'Revisando...', 'Finalizando...'];
+    let pi = 0;
+    const phaseTimer = setInterval(() => {
+      pi++;
+      const gt = document.getElementById('gen-text');
+      if (gt && phases[pi]) gt.textContent = phases[pi];
+    }, 600);
+
+    setTimeout(() => {
+      clearInterval(phaseTimer);
+      const scriptText = SCRIPTS[state.niche] || SCRIPTS['financas'];
+      state.script = scriptText;
+      state.scriptGenerated = true;
+
+      box.innerHTML = `<textarea class="script-textarea" id="script-ta" spellcheck="false"></textarea>`;
+      const ta = document.getElementById('script-ta');
+      if (!ta) return;
+
+      if (btn) btn.style.display = 'none';
+      const regen = document.getElementById('btn-regen');
+      if (regen) regen.disabled = false;
+
+      // Typewriter
+      let i = 0;
+      const speed = 8;
+      function type() {
+        if (i < scriptText.length) {
+          ta.value += scriptText[i++];
+          ta.scrollTop = ta.scrollHeight;
+          typewriterTimer = setTimeout(type, speed);
+        } else {
+          // Mostrar stats
+          const toolbar = document.querySelector('.script-toolbar');
+          if (toolbar) {
+            const stats = document.createElement('div');
+            stats.className = 'script-stats';
+            stats.innerHTML = `
+              <span class="script-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>${scriptText.split(/\s+/).filter(Boolean).length} palavras</span>
+              <span class="script-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>~${Math.round(scriptText.split(/\s+/).filter(Boolean).length / 140)} min</span>
+              <span class="script-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Gerado por IA</span>`;
+            toolbar.after(stats);
+          }
+          window.toast('Roteiro gerado com sucesso!', 'success');
+        }
+      }
+      type();
+    }, 3000);
+  }
+
+  /* ── Enviar para Fila ────────────────────────────────── */
+  function submitToQueue() {
+    collectStep();
+    const channel = window.DFData.channels.find(c => c.id === state.ytChannel);
+    const newItem = {
+      id: 'q' + Date.now(),
+      title: state.ytTitle || state.topic,
+      channel: channel?.name || 'Canal',
+      phase: 0,
+      progress: 0,
+    };
+    window.DFData.videos.queue.push(newItem);
+    window.updateQueueBadge?.(window.DFData.videos.queue.length);
+    window.toast('Vídeo adicionado à fila!', 'success');
+
+    // Reset state
+    state = { step: 1, niche: null, topic: '', script: '', scriptGenerated: false, voice: 'ana', voiceSpeed: 1.0, voiceTone: 'neutro', bgPreset: 'grad-dark', transition: 'smooth', captions: true, captionFont: 'syne', captionColor: 'white', avatar: false, ytTitle: '', ytDesc: '', ytTags: [], ytTagInput: '', ytVisibility: 'public', ytChannel: 1, ytSchedule: 'now', ytDate: '', ytTime: '10:00' };
+
+    setTimeout(() => window.Router.navigate('queue'), 800);
+  }
+
+  /* ════════════════════════════════════════════════════════
+     ESTILOS INLINE
+     ════════════════════════════════════════════════════════ */
+  function renderStyles() {
+    return `<style>
+.wizard-view { display:flex; flex-direction:column; gap:0; max-width:860px; margin:0 auto; }
+
+/* Step indicator */
+.step-indicator { display:flex; align-items:center; justify-content:center; padding:0 0 28px; gap:0; }
+.step-connector { flex:1; max-width:64px; height:2px; background:var(--border); transition:background var(--trans-md); }
+.connector-done { background:var(--grad-h); }
+.step-bubble-wrap { display:flex; flex-direction:column; align-items:center; gap:6px; cursor:default; }
+.step-done .step-bubble-wrap, .step-pending .step-bubble-wrap { cursor:pointer; }
+.step-bubble {
+  width:32px; height:32px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-display); font-size:12px; font-weight:700;
+  border:2px solid var(--border); color:var(--text-muted);
+  transition:all var(--trans-md);
+}
+.step-done .step-bubble   { background:rgba(74,222,128,0.15); border-color:var(--green); color:var(--green); }
+.step-active .step-bubble { background:var(--grad); border-color:transparent; color:#040d04; box-shadow:0 0 16px rgba(74,222,128,0.4); }
+.step-label { font-size:10px; font-family:var(--font-display); letter-spacing:0.06em; color:var(--text-dim); white-space:nowrap; }
+.step-active .step-label  { color:var(--green); }
+.step-done .step-label    { color:var(--text-muted); }
+.step-bubble svg { width:14px; height:14px; }
+
+/* Wizard body */
+.wizard-body { background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-lg); overflow:hidden; }
+.wizard-content { padding:32px; min-height:420px; }
+.wizard-nav {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px 24px; border-top:1px solid var(--border);
+  background:var(--surface-1);
+}
+.wizard-nav-center { flex:1; display:flex; justify-content:center; }
+.wizard-step-info { font-family:var(--font-display); font-size:10px; letter-spacing:0.1em; color:var(--text-dim); }
+.wizard-nav button[disabled] { opacity:0.3; pointer-events:none; }
+
+/* Step sections */
+.step-section { display:flex; flex-direction:column; gap:24px; }
+.step-head { margin-bottom:4px; }
+.step-title { font-family:var(--font-display); font-size:20px; font-weight:900; letter-spacing:0.04em; }
+.step-sub   { font-size:13px; color:var(--text-muted); margin-top:5px; }
+
+/* Step 1: Nicho */
+.niche-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+.niche-card {
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  padding:16px 8px; border-radius:var(--radius-sm); border:1px solid var(--border);
+  background:var(--surface-3); cursor:pointer;
+  transition:all var(--trans); text-align:center;
+}
+.niche-card:hover { border-color:var(--niche-color,var(--green)); background:rgba(74,222,128,0.05); transform:translateY(-2px); }
+.niche-selected   { border-color:var(--niche-color,var(--green)) !important; background:rgba(74,222,128,0.08) !important; box-shadow:0 0 14px rgba(74,222,128,0.2); }
+.niche-emoji { font-size:24px; line-height:1; }
+.niche-label { font-size:11px; font-weight:600; font-family:var(--font-display); letter-spacing:0.05em; color:var(--text-sec); }
+
+/* Topic input */
+.topic-section { display:flex; flex-direction:column; gap:10px; }
+.field-label { font-size:11px; font-family:var(--font-display); letter-spacing:0.08em; color:var(--text-muted); text-transform:uppercase; }
+.topic-input-wrap { display:flex; align-items:center; gap:10px; background:var(--surface-3); border:1px solid var(--border); border-radius:var(--radius-sm); padding:0 14px; transition:border-color var(--trans); }
+.topic-input-wrap:focus-within { border-color:var(--border-bright); }
+.topic-input-wrap svg { width:15px; height:15px; color:var(--text-dim); flex-shrink:0; }
+.topic-input { flex:1; background:none; border:none; outline:none; color:var(--text); font-family:var(--font-body); font-size:14px; padding:13px 0; }
+.topic-input::placeholder { color:var(--text-dim); }
+.char-count { font-size:11px; color:var(--text-dim); white-space:nowrap; }
+.suggestions { display:flex; flex-wrap:wrap; gap:7px; align-items:center; }
+.suggestions-label { font-size:11px; color:var(--text-dim); }
+.suggestion-chip { font-size:11px; padding:4px 12px; border-radius:99px; border:1px solid var(--border); background:var(--surface-3); color:var(--text-sec); cursor:pointer; transition:all var(--trans); }
+.suggestion-chip:hover { border-color:var(--border-bright); color:var(--green); }
+
+/* Step 2: Script */
+.script-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.script-meta  { display:flex; align-items:center; gap:8px; }
+.script-topic-tag { font-size:12px; color:var(--text-sec); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:280px; }
+.script-actions { display:flex; gap:8px; }
+.script-box { border:1px solid var(--border); border-radius:var(--radius-sm); overflow:hidden; min-height:280px; background:var(--surface-3); }
+.script-textarea { width:100%; min-height:280px; background:none; border:none; outline:none; resize:vertical; color:var(--text); font-family:var(--font-body); font-size:13px; line-height:1.7; padding:18px; }
+.script-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:280px; gap:8px; color:var(--text-muted); }
+.script-empty-icon { width:52px; height:52px; border-radius:14px; background:var(--surface-4); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; margin-bottom:8px; }
+.script-empty-icon svg { width:24px; height:24px; color:var(--text-dim); }
+.script-empty strong { color:var(--green); }
+.script-empty-sub { font-size:11px; }
+.script-generating { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:280px; gap:14px; }
+.gen-spinner { width:36px; height:36px; border:3px solid var(--border-md); border-top-color:var(--green); border-radius:50%; animation:spin 0.7s linear infinite; }
+.gen-text { font-size:13px; color:var(--text-muted); font-family:var(--font-display); letter-spacing:0.06em; }
+.script-stats { display:flex; gap:20px; padding:10px 0 0; }
+.script-stat { display:flex; align-items:center; gap:5px; font-size:11px; color:var(--text-muted); }
+.script-stat svg { width:13px; height:13px; }
+
+/* Step 3: Voz */
+.voices-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.voice-card {
+  display:flex; align-items:center; gap:10px; padding:13px;
+  border:1px solid var(--border); border-radius:var(--radius-sm);
+  background:var(--surface-3); cursor:pointer; transition:all var(--trans);
+}
+.voice-card:hover  { border-color:var(--border-bright); }
+.voice-selected    { border-color:var(--green) !important; background:rgba(74,222,128,0.07) !important; }
+.voice-avatar { width:34px; height:34px; border-radius:8px; background:var(--grad); display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-size:13px; font-weight:700; color:#040d04; flex-shrink:0; }
+.voice-info { flex:1; min-width:0; }
+.voice-name { font-size:13px; font-weight:600; color:var(--text); }
+.voice-meta { font-size:10px; color:var(--text-muted); margin-top:2px; }
+.voice-bars { display:flex; align-items:center; gap:2px; height:20px; }
+.voice-bars .bar { width:3px; height:var(--bh); border-radius:99px; background:var(--border-md); transition:background var(--trans); }
+.bars-active .bar { background:var(--green); animation:barPulse 0.8s ease-in-out infinite alternate; }
+.bar:nth-child(odd)  { animation-delay:0.1s; }
+.bar:nth-child(even) { animation-delay:0.3s; }
+@keyframes barPulse { from { transform:scaleY(0.5); opacity:0.5; } to { transform:scaleY(1); opacity:1; } }
+
+.voice-settings { background:var(--surface-3); border:1px solid var(--border); border-radius:var(--radius-sm); padding:18px; }
+.voice-setting-row { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.voice-setting-group { display:flex; flex-direction:column; gap:10px; }
+.slider-wrap { display:flex; align-items:center; gap:8px; }
+.slider-min,.slider-max { font-size:11px; color:var(--text-dim); font-family:var(--font-display); white-space:nowrap; }
+.df-slider { flex:1; -webkit-appearance:none; height:4px; background:var(--surface-4); border-radius:99px; outline:none; }
+.df-slider::-webkit-slider-thumb { -webkit-appearance:none; width:16px; height:16px; border-radius:50%; background:var(--grad); cursor:pointer; box-shadow:var(--glow-sm); }
+.slider-val { font-family:var(--font-display); font-size:12px; color:var(--green); width:40px; text-align:right; }
+.tone-options { display:flex; gap:6px; flex-wrap:wrap; }
+.tone-btn { padding:5px 12px; border-radius:99px; border:1px solid var(--border); background:var(--surface-4); font-size:12px; color:var(--text-muted); cursor:pointer; transition:all var(--trans); text-transform:capitalize; }
+.tone-btn:hover { border-color:var(--border-md); color:var(--text); }
+.tone-active  { background:rgba(74,222,128,0.12); border-color:var(--green); color:var(--green); }
+
+/* Step 4: Visual */
+.visual-section { display:flex; flex-direction:column; gap:12px; }
+.bg-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+.bg-preset { height:64px; border-radius:var(--radius-sm); border:2px solid transparent; cursor:pointer; display:flex; align-items:flex-end; padding:6px 8px; position:relative; transition:all var(--trans); }
+.bg-preset:hover { border-color:rgba(255,255,255,0.25); transform:scale(1.03); }
+.bg-selected { border-color:var(--green) !important; box-shadow:0 0 12px rgba(74,222,128,0.3); }
+.bg-label { font-size:10px; color:rgba(255,255,255,0.7); font-family:var(--font-display); letter-spacing:0.04em; }
+.bg-check { position:absolute; top:6px; right:6px; width:18px; height:18px; border-radius:50%; background:var(--green); display:flex; align-items:center; justify-content:center; }
+.bg-check svg { width:10px; height:10px; color:#040d04; }
+.transitions-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; }
+.transition-btn { display:flex; flex-direction:column; align-items:center; gap:4px; padding:10px 6px; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--surface-3); cursor:pointer; transition:all var(--trans); font-size:11px; color:var(--text-muted); }
+.transition-btn:hover { border-color:var(--border-md); color:var(--text); }
+.trans-active { border-color:var(--green); background:rgba(74,222,128,0.08); color:var(--green); }
+.trans-icon { font-size:18px; }
+.visual-toggles { display:flex; flex-direction:column; gap:0; border:1px solid var(--border); border-radius:var(--radius-sm); overflow:hidden; }
+.toggle-row { display:flex; align-items:center; justify-content:space-between; padding:14px 16px; background:var(--surface-3); gap:16px; }
+.toggle-row + .toggle-row { border-top:1px solid var(--border); }
+.toggle-label { font-size:13px; font-weight:600; color:var(--text); }
+.toggle-sub   { font-size:11px; color:var(--text-muted); margin-top:2px; }
+.toggle-switch { position:relative; flex-shrink:0; }
+.toggle-switch input { opacity:0; position:absolute; width:0; height:0; }
+.toggle-track { display:block; width:40px; height:22px; border-radius:99px; background:var(--surface-4); border:1px solid var(--border); cursor:pointer; transition:all var(--trans); position:relative; }
+.toggle-thumb { position:absolute; top:3px; left:3px; width:14px; height:14px; border-radius:50%; background:var(--text-dim); transition:all var(--trans); }
+.toggle-switch input:checked + .toggle-track { background:rgba(74,222,128,0.2); border-color:var(--green); }
+.toggle-switch input:checked + .toggle-track .toggle-thumb { left:21px; background:var(--green); box-shadow:0 0 8px rgba(74,222,128,0.5); }
+
+/* Step 5: YouTube */
+.yt-form { display:flex; flex-direction:column; gap:18px; }
+.field-group { display:flex; flex-direction:column; gap:7px; }
+.field-hint  { font-size:11px; color:var(--text-dim); }
+.df-input, .df-textarea, .df-select {
+  background:var(--surface-3); border:1px solid var(--border); border-radius:var(--radius-sm);
+  color:var(--text); font-family:var(--font-body); font-size:13px; outline:none;
+  padding:11px 14px; transition:border-color var(--trans); width:100%;
+}
+.df-input:focus, .df-textarea:focus, .df-select:focus { border-color:var(--border-bright); }
+.df-input::placeholder, .df-textarea::placeholder { color:var(--text-dim); }
+.df-textarea { resize:vertical; }
+.df-select { cursor:pointer; appearance:none; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' fill='none' stroke='%234ade8066' stroke-width='2' xmlns='http://www.w3.org/2000/svg'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 12px center; background-size:16px; padding-right:36px; }
+.yt-row-2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.tags-input-wrap { display:flex; flex-wrap:wrap; gap:6px; align-items:center; background:var(--surface-3); border:1px solid var(--border); border-radius:var(--radius-sm); padding:8px 10px; min-height:44px; transition:border-color var(--trans); }
+.tags-input-wrap:focus-within { border-color:var(--border-bright); }
+.tag-chip { display:inline-flex; align-items:center; gap:4px; padding:3px 8px; background:rgba(74,222,128,0.12); border:1px solid rgba(74,222,128,0.25); border-radius:99px; font-size:11px; color:var(--green); }
+.tag-remove { background:none; border:none; color:var(--green); font-size:14px; line-height:1; cursor:pointer; padding:0; }
+.tags-input { background:none; border:none; outline:none; color:var(--text); font-family:var(--font-body); font-size:12px; min-width:120px; padding:2px 4px; }
+.tags-input::placeholder { color:var(--text-dim); }
+.publish-options { display:flex; gap:10px; }
+.publish-opt { display:flex; align-items:center; gap:7px; padding:9px 16px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface-3); cursor:pointer; font-size:13px; color:var(--text-muted); transition:all var(--trans); }
+.publish-opt input { accent-color:var(--green); width:14px; height:14px; }
+.publish-opt:hover { border-color:var(--border-md); color:var(--text); }
+.opt-active { border-color:var(--green); color:var(--green); background:rgba(74,222,128,0.07); }
+
+/* Step 6: Confirmar */
+.confirm-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.confirm-item { display:flex; align-items:flex-start; gap:10px; padding:10px 14px; background:var(--surface-3); border:1px solid var(--border); border-radius:var(--radius-sm); }
+.confirm-icon { font-size:18px; flex-shrink:0; line-height:1.4; }
+.confirm-body { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.confirm-label { font-size:10px; font-family:var(--font-display); letter-spacing:0.08em; color:var(--text-dim); text-transform:uppercase; }
+.confirm-value { font-size:13px; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.confirm-cta { background:var(--grad-card); border:1px solid var(--border-md); border-radius:var(--radius-sm); padding:16px 20px; display:flex; flex-direction:column; gap:8px; }
+.confirm-estimate, .confirm-credits { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-muted); }
+.confirm-estimate svg, .confirm-credits svg { width:15px; height:15px; color:var(--green); flex-shrink:0; }
+.confirm-estimate strong, .confirm-credits strong { color:var(--text); }
+</style>`;
+  }
+
+  /* ── Registro ────────────────────────────────────────── */
+  window.Views = window.Views || {};
+  window.Views['create'] = { render, init };
+})();

@@ -1,0 +1,39 @@
+<h2>Onde fica o visualizador + editor de vídeo?</h2>
+<p class="subtitle">O vídeo é gerado pela IA e precisa ser revisado antes de ir para a fila. Qual formato faz mais sentido?</p>
+
+<div class="options">
+
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Novo Passo 6 — "Prévia & Edição" antes de Confirmar</h3>
+      <p>O wizard vira 7 passos. Após gerar o vídeo no Passo 2, o usuário pode revisitar o Passo 6 para ver o resultado e fazer ajustes básicos. Só então avança para Confirmar & Enviar.</p>
+      <div style="margin-top:8px;background:#0a1a0a;border:1px solid #1a3a1a;border-radius:6px;padding:8px;font-size:11px;color:#9ca3af">
+        Nicho → IA & Produção → Roteiro → Voz+Visual → SEO & GEO → <strong style="color:#facc15">Prévia & Edição</strong> → Confirmar
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Integrado no Passo 6 (Confirmar) — Editor expansível</h3>
+      <p>O Passo 6 atual mostra o resumo + player do vídeo gerado com controles básicos de edição. Clicando em "Editar" expande um painel de edição inline sem sair do wizard.</p>
+      <div style="margin-top:8px;background:#0a1a0a;border:1px solid #1a3a1a;border-radius:6px;padding:8px;font-size:11px;color:#9ca3af">
+        Wizard mantém 6 passos. Confirmar = preview + edição + botão enviar.
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Modal fullscreen ao completar geração</h3>
+      <p>Quando a IA termina de gerar o vídeo (pode acontecer assincronamente), abre automaticamente um modal fullscreen de edição. O usuário edita e aprova, depois volta para o wizard confirmar.</p>
+      <div style="margin-top:8px;background:#0a1a0a;border:1px solid #1a3a1a;border-radius:6px;padding:8px;font-size:11px;color:#9ca3af">
+        Melhor para geração assíncrona — notifica quando pronto e abre editor.
+      </div>
+    </div>
+  </div>
+
+</div>

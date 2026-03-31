@@ -1,0 +1,149 @@
+<h2>Passo 6 — Confirmar & Editar</h2>
+<p class="subtitle">Player do vídeo gerado com painel de edição básica expansível</p>
+
+<div class="mockup">
+  <div class="mockup-header">Passo 6 de 6 — Confirmar & Enviar</div>
+  <div class="mockup-body" style="padding:0">
+
+    <!-- Layout em 2 colunas: player + resumo -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:1px solid #1a3a1a">
+
+      <!-- Coluna esquerda: player -->
+      <div style="padding:16px;border-right:1px solid #1a3a1a">
+        <div style="font-size:10px;color:#9ca3af;font-weight:600;margin-bottom:8px">PRÉVIA DO VÍDEO GERADO</div>
+
+        <!-- Player 16:9 -->
+        <div style="background:#000;border-radius:8px;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;position:relative;border:1px solid #1a3a1a;overflow:hidden;margin-bottom:8px">
+          <div style="width:40px;height:40px;background:#4ade8030;border:2px solid #4ade80;border-radius:50%;display:flex;align-items:center;justify-content:center">
+            <span style="color:#4ade80;font-size:16px;margin-left:3px">▶</span>
+          </div>
+          <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,#000);padding:8px 10px">
+            <div style="height:3px;background:#1a2e1a;border-radius:2px;margin-bottom:5px">
+              <div style="width:35%;height:3px;background:#4ade80;border-radius:2px"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="display:flex;gap:8px;align-items:center">
+                <span style="color:#fff;font-size:14px">⏸</span>
+                <span style="color:#9ca3af;font-size:10px">0:18 / 0:52</span>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <span style="color:#9ca3af;font-size:12px">🔊</span>
+                <span style="color:#9ca3af;font-size:12px">⛶</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Timeline de corte -->
+        <div style="background:#0a1a0a;border:1px solid #1a3a1a;border-radius:6px;padding:8px">
+          <div style="font-size:10px;color:#6b7280;margin-bottom:5px">TIMELINE — arraste para cortar</div>
+          <div style="height:28px;background:#050e05;border-radius:4px;position:relative;display:flex;align-items:center;padding:0 4px">
+            <!-- Waveform simulado -->
+            <div style="display:flex;align-items:center;gap:1px;flex:1;height:18px">
+              <div style="width:3px;height:6px;background:#1a3a1a;border-radius:1px"></div>
+              <div style="width:3px;height:12px;background:#1a3a1a;border-radius:1px"></div>
+              <div style="width:3px;height:8px;background:#1a3a1a;border-radius:1px"></div>
+              <div style="width:3px;height:16px;background:#4ade8060;border-radius:1px"></div>
+              <div style="width:3px;height:18px;background:#4ade8060;border-radius:1px"></div>
+              <div style="width:3px;height:14px;background:#4ade8060;border-radius:1px"></div>
+              <div style="width:3px;height:10px;background:#4ade8060;border-radius:1px"></div>
+              <div style="width:3px;height:18px;background:#4ade8060;border-radius:1px"></div>
+              <div style="width:3px;height:12px;background:#4ade8060;border-radius:1px"></div>
+              <div style="width:3px;height:8px;background:#1a3a1a;border-radius:1px"></div>
+              <div style="width:3px;height:14px;background:#1a3a1a;border-radius:1px"></div>
+              <div style="width:3px;height:18px;background:#1a3a1a;border-radius:1px"></div>
+              <div style="width:3px;height:6px;background:#1a3a1a;border-radius:1px"></div>
+              <div style="width:3px;height:10px;background:#1a3a1a;border-radius:1px"></div>
+              <div style="width:3px;height:16px;background:#1a3a1a;border-radius:1px"></div>
+            </div>
+            <!-- Marcadores de in/out -->
+            <div style="position:absolute;left:28%;width:2px;height:28px;background:#facc15;top:0"></div>
+            <div style="position:absolute;left:78%;width:2px;height:28px;background:#facc15;top:0"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:4px">
+            <span style="font-size:10px;color:#facc15">IN: 0:05</span>
+            <span style="font-size:10px;color:#6b7280">duração: 0:38</span>
+            <span style="font-size:10px;color:#facc15">OUT: 0:52</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Coluna direita: edição básica -->
+      <div style="padding:16px">
+        <div style="font-size:10px;color:#9ca3af;font-weight:600;margin-bottom:10px">EDIÇÕES BÁSICAS</div>
+
+        <div style="display:flex;flex-direction:column;gap:8px">
+
+          <!-- Velocidade -->
+          <div style="background:#0a1a0a;border:1px solid #1a3a1a;border-radius:6px;padding:10px">
+            <div style="font-size:10px;color:#6b7280;margin-bottom:6px">VELOCIDADE</div>
+            <div style="display:flex;gap:5px">
+              <span style="background:#1a2e1a;border:1px solid #2a3e2a;border-radius:4px;padding:3px 10px;font-size:11px;color:#6b7280">0.5×</span>
+              <span style="background:#1a2e1a;border:1px solid #2a3e2a;border-radius:4px;padding:3px 10px;font-size:11px;color:#6b7280">0.75×</span>
+              <span style="background:#4ade8020;border:1px solid #4ade80;border-radius:4px;padding:3px 10px;font-size:11px;color:#4ade80">1×</span>
+              <span style="background:#1a2e1a;border:1px solid #2a3e2a;border-radius:4px;padding:3px 10px;font-size:11px;color:#6b7280">1.25×</span>
+              <span style="background:#1a2e1a;border:1px solid #2a3e2a;border-radius:4px;padding:3px 10px;font-size:11px;color:#6b7280">1.5×</span>
+            </div>
+          </div>
+
+          <!-- Volume -->
+          <div style="background:#0a1a0a;border:1px solid #1a3a1a;border-radius:6px;padding:10px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+              <span style="font-size:10px;color:#6b7280">VOLUME</span>
+              <span style="font-size:10px;color:#4ade80">80%</span>
+            </div>
+            <div style="height:4px;background:#1a2e1a;border-radius:2px">
+              <div style="width:80%;height:4px;background:#4ade80;border-radius:2px"></div>
+            </div>
+          </div>
+
+          <!-- Overlay de texto -->
+          <div style="background:#0a1a0a;border:1px solid #1a3a1a;border-radius:6px;padding:10px">
+            <div style="font-size:10px;color:#6b7280;margin-bottom:6px">TEXTO SOBREPOSTO</div>
+            <div class="mock-input" style="font-size:11px;color:#6b7280;margin-bottom:5px">Ex: "Link na bio" ou CTA final...</div>
+            <div style="display:flex;gap:5px">
+              <span style="background:#1a2e1a;border:1px solid #2a3e2a;border-radius:4px;padding:3px 8px;font-size:10px;color:#6b7280">Início</span>
+              <span style="background:#1a2e1a;border:1px solid #2a3e2a;border-radius:4px;padding:3px 8px;font-size:10px;color:#6b7280">Final</span>
+              <span style="background:#4ade8020;border:1px solid #4ade8040;border-radius:4px;padding:3px 8px;font-size:10px;color:#4ade80">Personalizado</span>
+            </div>
+          </div>
+
+          <!-- Filtro de cor -->
+          <div style="background:#0a1a0a;border:1px solid #1a3a1a;border-radius:6px;padding:10px">
+            <div style="font-size:10px;color:#6b7280;margin-bottom:6px">FILTRO VISUAL</div>
+            <div style="display:flex;gap:5px">
+              <span style="background:#4ade8020;border:1px solid #4ade80;border-radius:4px;padding:3px 8px;font-size:10px;color:#4ade80">Original</span>
+              <span style="background:#1a2e1a;border:1px solid #2a3e2a;border-radius:4px;padding:3px 8px;font-size:10px;color:#6b7280">Cinematic</span>
+              <span style="background:#1a2e1a;border:1px solid #2a3e2a;border-radius:4px;padding:3px 8px;font-size:10px;color:#6b7280">Vibrant</span>
+              <span style="background:#1a2e1a;border:1px solid #2a3e2a;border-radius:4px;padding:3px 8px;font-size:10px;color:#6b7280">Dark</span>
+            </div>
+          </div>
+
+          <!-- Música de fundo -->
+          <div style="background:#0a1a0a;border:1px solid #1a3a1a;border-radius:6px;padding:10px">
+            <div style="font-size:10px;color:#6b7280;margin-bottom:6px">MÚSICA DE FUNDO</div>
+            <div style="display:flex;gap:6px;align-items:center">
+              <div class="mock-input" style="flex:1;font-size:11px;color:#6b7280">Motivacional - Corporate Upbeat</div>
+              <span style="font-size:14px;cursor:pointer;color:#4ade80">▶</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Resumo + botão enviar -->
+    <div style="padding:14px;display:flex;justify-content:space-between;align-items:center">
+      <div style="display:flex;gap:10px">
+        <span style="background:#4ade8020;border:1px solid #4ade8040;border-radius:4px;padding:3px 8px;font-size:10px;color:#4ade80">▶ RunwayML Gen-3</span>
+        <span style="background:#4ade8020;border:1px solid #4ade8040;border-radius:4px;padding:3px 8px;font-size:10px;color:#4ade80">🖼 FLUX Thumbnail</span>
+        <span style="background:#4ade8020;border:1px solid #4ade8040;border-radius:4px;padding:3px 8px;font-size:10px;color:#4ade80">📊 SEO 78/100</span>
+        <span style="background:#facc1520;border:1px solid #facc1540;border-radius:4px;padding:3px 8px;font-size:10px;color:#facc15">🌐 GEO: 5 motores</span>
+      </div>
+      <div class="mock-button" style="background:linear-gradient(135deg,#4ade80,#facc15);color:#040d04;font-weight:700;font-size:12px;border:none">
+        ➤ Enviar para Fila
+      </div>
+    </div>
+
+  </div>
+</div>

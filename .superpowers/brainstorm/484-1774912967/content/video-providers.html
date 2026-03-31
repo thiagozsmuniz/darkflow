@@ -1,0 +1,40 @@
+<h2>Quais provedores de vídeo incluir no lançamento?</h2>
+<p class="subtitle">Selecione todos que quer suportar (multi-seleção). O usuário vai escolher qual usar por vídeo.</p>
+
+<div class="options" data-multiselect>
+
+  <div class="option" data-choice="runway" onclick="toggleSelect(this)">
+    <div class="letter">🎬</div>
+    <div class="content">
+      <h3>RunwayML — Gen-3 Alpha</h3>
+      <p>Text-to-video e Image-to-video. Qualidade cinematográfica. API oficial estável. ~$0.05/seg de vídeo.</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="fal" onclick="toggleSelect(this)">
+    <div class="letter">⚡</div>
+    <div class="content">
+      <h3>fal.ai — Kling / Wan 2.1 / Hailuo</h3>
+      <p>Acessa múltiplos modelos de ponta via uma API só. Mais barato e flexível. Ideal pra quem quer opções.</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="veo" onclick="toggleSelect(this)">
+    <div class="letter">🔮</div>
+    <div class="content">
+      <h3>Veo 2 — Google AI Studio</h3>
+      <p>Modelo do Google DeepMind. Qualidade altíssima. Acesso via Gemini API. Ainda em acesso limitado.</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="heygen" onclick="toggleSelect(this)">
+    <div class="letter">🎭</div>
+    <div class="content">
+      <h3>HeyGen — Avatar Video</h3>
+      <p>Vídeos com avatar/apresentador falando. Ótimo pra canais de nicho com âncora virtual. API robusta.</p>
+    </div>
+  </div>
+
+</div>
+
+<p class="subtitle" style="margin-top:24px">Para thumbnail, usaremos <strong>fal.ai (FLUX)</strong> ou <strong>DALL·E 3</strong> — confirmaremos na próxima pergunta.</p>

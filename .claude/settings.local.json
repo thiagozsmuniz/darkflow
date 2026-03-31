@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 -m json.tool)",
+      "Bash(find C:/Users/thiag/.claude/plugins/marketplaces/claude-plugins-official -name *.json)",
+      "Bash(grep -r local C:/Users/thiag/.claude/plugins/ --include=*.json -l)",
+      "Bash(find C:/Users/thiag/.claude/plugins/cache/claude-plugins-official/superpowers -name *.md)",
+      "Bash(grep -r \"local\\\\|filesystem\\\\|path\\\\|source.*directory\" C:/Users/thiag/.claude/plugins/marketplaces/claude-plugins-official/plugins/plugin-dev/ --include=*.md)",
+      "Bash(grep -r \"marketplace\\\\|known_marketplace\\\\|local.*marketplace\\\\|install.*local\" C:/Users/thiag/.claude/plugins/marketplaces/claude-plugins-official/plugins/plugin-dev/ --include=*.md)",
+      "Bash(grep -r \"local.*install\\\\|install.*local\\\\|plugin-dir\\\\|local.*plugin\" C:/Users/thiag/.claude/plugins/marketplaces/claude-plugins-official/plugins/plugin-dev/ --include=*.md)",
+      "Bash(cmd /c \"mklink /J \\\\\"D:\\\\\\\\ClaudeCode\\\\\\\\Repositorio\\\\\\\\plugins\\\\\\\\gptmaker-agent-creator\\\\\\\\skills\\\\\" \\\\\"C:\\\\\\\\Users\\\\\\\\thiag\\\\\\\\.claude\\\\\\\\plugins\\\\\\\\cache\\\\\\\\claude-plugins-official\\\\\\\\gptmaker-agent-creator\\\\\\\\local\\\\\\\\skills\\\\\"\" 2>&1)",
+      "Bash(cmd /c \"dir D:\\\\\\\\ClaudeCode\\\\\\\\Repositorio\\\\\\\\plugins\\\\\\\\gptmaker-agent-creator\\\\\\\\\" 2>&1)",
+      "Bash(cmd /c \"dir /AL D:\\\\\\\\ClaudeCode\\\\\\\\Repositorio\\\\\\\\plugins\\\\\\\\gptmaker-agent-creator\\\\\\\\ 2>&1\")",
+      "Bash(powershell -Command \"Get-ChildItem 'D:\\\\\\\\ClaudeCode\\\\\\\\Repositorio\\\\\\\\plugins\\\\\\\\gptmaker-agent-creator' | Format-List Name, Attributes, LinkType, Target\" 2>&1)",
+      "Bash(powershell -Command \"Remove-Item -Path 'D:\\\\\\\\ClaudeCode\\\\\\\\Repositorio\\\\\\\\plugins\\\\\\\\gptmaker-agent-creator\\\\\\\\skills' -Force; New-Item -ItemType Junction -Path 'D:\\\\\\\\ClaudeCode\\\\\\\\Repositorio\\\\\\\\plugins\\\\\\\\gptmaker-agent-creator\\\\\\\\skills' -Target 'C:\\\\\\\\Users\\\\\\\\thiag\\\\\\\\.claude\\\\\\\\plugins\\\\\\\\cache\\\\\\\\claude-plugins-official\\\\\\\\gptmaker-agent-creator\\\\\\\\local\\\\\\\\skills' 2>&1\")",
+      "WebFetch(domain:darkflow.io)",
+      "WebSearch",
+      "Bash(npx skills:*)",
+      "Bash(bash \"C:/Users/thiag/.claude/plugins/cache/claude-plugins-official/superpowers/5.0.6/skills/brainstorming/scripts/start-server.sh\" --project-dir \"D:/ClaudeCode/Darflow\")"
+    ]
+  }
+}
