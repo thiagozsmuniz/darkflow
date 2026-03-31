@@ -449,12 +449,13 @@ Comece hoje. Com o que você tem. Onde você está.`,
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
         ✦ Melhorar
       </button>
+      <span class="retention-score" id="retention-score" style="display:none"></span>
     </div>
   </div>
 
   <div class="script-box" id="script-box">
     ${state.scriptGenerated
-      ? `<textarea class="script-textarea" id="script-ta" spellcheck="false">${state.script}</textarea>`
+      ? `<textarea class="script-textarea" id="script-ta" spellcheck="false"></textarea>`
       : `<div class="script-empty">
            <div class="script-empty-icon">
              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
@@ -723,9 +724,12 @@ Comece hoje. Com o que você tem. Onde você está.`,
     // IA Providers
     const vp = e.target.closest('[data-video-provider]');
     if (vp) {
+      const prevProvider = state.aiVideoProvider;
       state.aiVideoProvider = vp.dataset.videoProvider;
-      const provider = window.DFData.aiVideoProviders.find(p => p.id === state.aiVideoProvider);
-      if (provider?.models[0]) state.aiVideoModel = provider.models[0].id;
+      if (state.aiVideoProvider !== prevProvider) {
+        const provider = window.DFData.aiVideoProviders.find(p => p.id === state.aiVideoProvider);
+        if (provider?.models[0]) state.aiVideoModel = provider.models[0].id;
+      }
       refreshContent(); return;
     }
     const tp = e.target.closest('[data-thumb-provider]');
@@ -829,13 +833,16 @@ Comece hoje. Com o que você tem. Onde você está.`,
     if (c) c.textContent = `${state.topic.length}/120`;
   }
 
+  function setScriptTextarea() {
+    const ta = document.getElementById('script-ta');
+    if (ta && state.scriptGenerated) ta.value = state.script;
+  }
+
   function refreshContent() {
     const c = document.getElementById('wizard-content');
     if (!c) return;
-    c.innerHTML = renderStep(state.step) + document.querySelector('.wizard-nav')?.outerHTML.replace('wizard-nav','') || '';
-    const content = document.getElementById('wizard-content');
-    if (content) content.innerHTML = renderStep(state.step);
-    document.getElementById('wizard-content').innerHTML = renderStep(state.step);
+    c.innerHTML = renderStep(state.step);
+    setScriptTextarea();
   }
 
   function fullRefresh() {
@@ -846,6 +853,7 @@ Comece hoje. Com o que você tem. Onde você está.`,
         <div class="wizard-content" id="wizard-content">${renderStep(state.step)}</div>
         ${renderNavigation()}
       </div>`;
+    setScriptTextarea();
   }
 
   function collectStep() {
@@ -949,7 +957,8 @@ Comece hoje. Com o que você tem. Onde você está.`,
       );
       const ta = document.getElementById('script-ta');
       if (ta) {
-        state.script = hook + '\n\n' + ta.value;
+        state.script = ta.value;
+        state.script = hook + '\n\n' + state.script;
         ta.value = state.script;
       }
       window.toast('Hook gerado e inserido no início!', 'success');
@@ -963,6 +972,7 @@ Comece hoje. Com o que você tem. Onde você está.`,
   async function improveScript() {
     const ta = document.getElementById('script-ta');
     if (!ta || !ta.value.trim()) { window.toast('Escreva ou gere um roteiro primeiro!', 'warning'); return; }
+    if (ta.value.length > 8000) { window.toast('Roteiro muito longo para melhorar com IA (máx. 8000 caracteres)', 'warning'); return; }
     const btn = document.getElementById('btn-improve-script');
     if (btn) btn.textContent = 'Melhorando...';
     try {
