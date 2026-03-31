@@ -125,23 +125,70 @@ Comece hoje. Com o que você tem. Onde você está.`,
   /* ── Estado do wizard ───────────────────────────────── */
   let state = {
     step: 1,
+    // Passo 1
     niche: null,
     topic: '',
+    // Passo 2 (IA & Produção — NOVO)
+    aiVideoProvider: 'fal',
+    aiVideoModel: 'fal-ai/kling-video/v1.6/pro/text-to-video',
+    aiVideoDuration: 30,
+    aiVideoRatio: '16:9',
+    aiThumbProvider: 'flux',
+    aiSeoLLM: 'claude',
+    aiVideoUrl: '',
+    aiVideoStatus: 'idle', // 'idle'|'generating'|'done'|'error'
+    aiVideoRequestId: null,
+    // Passo 3 (Roteiro)
     script: '',
     scriptGenerated: false,
+    // Passo 4 (Voz + Visual — mesclado)
+    activeTab4: 'voz', // 'voz'|'visual'
     voice: 'ana',
     voiceSpeed: 1.0,
     voiceTone: 'neutro',
     bgPreset: 'grad-dark',
     transition: 'smooth',
     captions: true,
+    avatar: false,
     captionFont: 'syne',
     captionColor: 'white',
-    avatar: false,
+    // Passo 5 (SEO & GEO — expandido)
+    activeTab5: 'seo', // 'seo'|'geo'|'thumb'
+    activePlatform: 'youtube',
+    seoScore: 0,
+    seoKeywords: [],
+    geoTarget: '',
+    geoEngines: ['perplexity', 'chatgpt', 'google-ai', 'bing'],
+    geoEntities: [],
+    geoQA: [],
+    geoFacts: [],
+    geoSchema: '',
+    platforms: {
+      youtube:   { enabled: true,  title: '', desc: '', tags: [] },
+      instagram: { enabled: true,  caption: '', hashtags: [] },
+      tiktok:    { enabled: true,  caption: '', hashtags: [] },
+      linkedin:  { enabled: false, title: '', desc: '' },
+      facebook:  { enabled: false, title: '', desc: '' },
+    },
+    thumbPrompt: '',
+    thumbUrl: '',
+    // Passo 6 (Confirmar & Editar)
+    editTrimIn: 0,
+    editTrimOut: null,
+    editSpeed: 1.0,
+    editVolume: 80,
+    editOverlayText: '',
+    editOverlayPosition: 'end',
+    editFilter: 'original',
+    editBgMusic: 'none',
+    editCaptions: [], // [{start, end, text}]
+    editCaptionsEnabled: false,
+    editCaptionFont: 'syne',
+    editCaptionColor: 'white',
+    // Legacy YouTube fields (mantidos para compatibilidade)
     ytTitle: '',
     ytDesc: '',
     ytTags: [],
-    ytTagInput: '',
     ytVisibility: 'public',
     ytChannel: 1,
     ytSchedule: 'now',
@@ -151,7 +198,7 @@ Comece hoje. Com o que você tem. Onde você está.`,
 
   let typewriterTimer = null;
 
-  const STEP_LABELS = ['Nicho', 'Roteiro', 'Voz', 'Visual', 'YouTube', 'Confirmar'];
+  const STEP_LABELS = ['Nicho', 'IA & Prod.', 'Roteiro', 'Voz + Visual', 'SEO & GEO', 'Confirmar'];
 
   /* ════════════════════════════════════════════════════════
      RENDER PRINCIPAL
@@ -700,7 +747,7 @@ Comece hoje. Com o que você tem. Onde você está.`,
   }
 
   function collectStep() {
-    if (state.step === 2) {
+    if (state.step === 3) {
       const ta = document.getElementById('script-ta');
       if (ta) state.script = ta.value;
     }
@@ -708,8 +755,8 @@ Comece hoje. Com o que você tem. Onde você está.`,
 
   function validateStep() {
     if (state.step === 1 && !state.niche) { window.toast('Selecione um nicho!', 'warning'); return false; }
-    if (state.step === 1 && !state.topic.trim()) { window.toast('Informe o tópico do vídeo!', 'warning'); return false; }
-    if (state.step === 2 && !state.scriptGenerated) { window.toast('Gere o roteiro antes de continuar!', 'warning'); return false; }
+    if (state.step === 1 && !state.topic.trim()) { window.toast('Informe o tópico!', 'warning'); return false; }
+    if (state.step === 3 && !state.scriptGenerated) { window.toast('Gere o roteiro antes de continuar!', 'warning'); return false; }
     return true;
   }
 
@@ -806,7 +853,7 @@ Comece hoje. Com o que você tem. Onde você está.`,
     window.toast('Vídeo adicionado à fila!', 'success');
 
     // Reset state
-    state = { step: 1, niche: null, topic: '', script: '', scriptGenerated: false, voice: 'ana', voiceSpeed: 1.0, voiceTone: 'neutro', bgPreset: 'grad-dark', transition: 'smooth', captions: true, captionFont: 'syne', captionColor: 'white', avatar: false, ytTitle: '', ytDesc: '', ytTags: [], ytTagInput: '', ytVisibility: 'public', ytChannel: 1, ytSchedule: 'now', ytDate: '', ytTime: '10:00' };
+    state = { step: 1, niche: null, topic: '', aiVideoProvider: 'fal', aiVideoModel: 'fal-ai/kling-video/v1.6/pro/text-to-video', aiVideoDuration: 30, aiVideoRatio: '16:9', aiThumbProvider: 'flux', aiSeoLLM: 'claude', aiVideoUrl: '', aiVideoStatus: 'idle', aiVideoRequestId: null, script: '', scriptGenerated: false, activeTab4: 'voz', voice: 'ana', voiceSpeed: 1.0, voiceTone: 'neutro', bgPreset: 'grad-dark', transition: 'smooth', captions: true, avatar: false, captionFont: 'syne', captionColor: 'white', activeTab5: 'seo', activePlatform: 'youtube', seoScore: 0, seoKeywords: [], geoTarget: '', geoEngines: ['perplexity', 'chatgpt', 'google-ai', 'bing'], geoEntities: [], geoQA: [], geoFacts: [], geoSchema: '', platforms: { youtube: { enabled: true, title: '', desc: '', tags: [] }, instagram: { enabled: true, caption: '', hashtags: [] }, tiktok: { enabled: true, caption: '', hashtags: [] }, linkedin: { enabled: false, title: '', desc: '' }, facebook: { enabled: false, title: '', desc: '' } }, thumbPrompt: '', thumbUrl: '', editTrimIn: 0, editTrimOut: null, editSpeed: 1.0, editVolume: 80, editOverlayText: '', editOverlayPosition: 'end', editFilter: 'original', editBgMusic: 'none', editCaptions: [], editCaptionsEnabled: false, editCaptionFont: 'syne', editCaptionColor: 'white', ytTitle: '', ytDesc: '', ytTags: [], ytVisibility: 'public', ytChannel: 1, ytSchedule: 'now', ytDate: '', ytTime: '10:00' };
 
     setTimeout(() => window.Router.navigate('queue'), 800);
   }
