@@ -833,8 +833,8 @@ Comece hoje. Com o que você tem. Onde você está.`,
           <button class="vc-btn" id="vc-play">▶</button>
           <span class="vc-time" id="vc-time">0:00 / ${Math.floor(duration/60)}:${String(duration%60).padStart(2,'0')}</span>
           <div style="flex:1"></div>
-          <button class="vc-btn" id="vc-mute">🔊</button>
-          <button class="vc-btn" id="vc-full">⛶</button>
+          <button class="vc-btn" id="vc-mute" style="display:none">🔊</button>
+          <button class="vc-btn" id="vc-full" style="display:none">⛶</button>
         </div>
       </div>
 
@@ -1068,7 +1068,14 @@ Comece hoje. Com o que você tem. Onde você está.`,
 
     // Tag remove
     const tagRm = e.target.closest('.tag-remove');
-    if (tagRm) { state.ytTags = state.ytTags.filter(t => t !== tagRm.dataset.tag); refreshContent(); return; }
+    if (tagRm) {
+      const removed = tagRm.dataset.tag;
+      state.ytTags = state.ytTags.filter(t => t !== removed);
+      const p = state.platforms[state.activePlatform];
+      if (p.tags) p.tags = p.tags.filter(t => t !== removed);
+      if (p.hashtags) p.hashtags = p.hashtags.filter(t => t !== removed);
+      refreshContent(); return;
+    }
 
     // Step jump
     const bubble = e.target.closest('.step-bubble-wrap[data-jump]');
@@ -1221,6 +1228,10 @@ Comece hoje. Com o que você tem. Onde você está.`,
   function addTag(tag) {
     if (!tag || state.ytTags.includes(tag) || state.ytTags.length >= 10) return;
     state.ytTags.push(tag);
+    // Keep platform tags in sync for YouTube
+    if (state.activePlatform === 'youtube' && !state.platforms.youtube.tags.includes(tag)) {
+      state.platforms.youtube.tags.push(tag);
+    }
     const wrap = document.getElementById('tags-wrap');
     const input = document.getElementById('tag-input');
     if (wrap && input) {
@@ -1481,9 +1492,13 @@ Roteiro: ${state.script.slice(0,2000)}`;
             const wrap = document.getElementById('video-player-wrap');
             if (wrap) { wrap.style.position = 'relative'; wrap.appendChild(ov); }
           }
-          ov.innerHTML = cue
-            ? `<span style="background:rgba(0,0,0,.7);color:${state.editCaptionColor};font-family:${state.editCaptionFont==='orbitron'?'Orbitron':'Syne'},sans-serif;font-size:14px;padding:3px 10px;border-radius:4px">${cue.text}</span>`
-            : '';
+          ov.innerHTML = '';
+          if (cue) {
+            const span = document.createElement('span');
+            span.textContent = cue.text;
+            span.style.cssText = `background:rgba(0,0,0,.7);color:${state.editCaptionColor};font-family:${state.editCaptionFont==='orbitron'?'Orbitron':'Syne'},sans-serif;font-size:14px;padding:3px 10px;border-radius:4px`;
+            ov.appendChild(span);
+          }
         }
       };
     } else {
@@ -1551,6 +1566,10 @@ ${state.script}`;
 
   /* ── Enviar para Fila ────────────────────────────────── */
   function submitToQueue() {
+    if (!state.niche || !state.topic.trim() || !state.script.trim()) {
+      window.toast('Complete os passos obrigatórios: nicho, tópico e roteiro', 'warning');
+      return;
+    }
     const job = {
       id: Date.now(),
       status: 'queued',
@@ -1591,6 +1610,8 @@ ${state.script}`;
       editBgMusic:       state.editBgMusic,
       editCaptions:      state.editCaptions,
       editCaptionsEnabled: state.editCaptionsEnabled,
+      editCaptionFont:   state.editCaptionFont,
+      editCaptionColor:  state.editCaptionColor,
       ytTitle:      state.platforms.youtube.title || state.ytTitle,
       ytDesc:       state.platforms.youtube.desc  || state.ytDesc,
       ytTags:       state.platforms.youtube.tags  || state.ytTags,
