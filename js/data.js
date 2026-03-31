@@ -195,6 +195,9 @@ window.DFAi = {
   setKey(name, val) {
     localStorage.setItem(`df_key_${name}`, val);
   },
+  deleteKey(name) {
+    localStorage.removeItem(`df_key_${name}`);
+  },
 
   async callAnthropic(prompt, model = 'claude-sonnet-4-6') {
     const key = this.getKey('anthropic');
@@ -204,7 +207,7 @@ window.DFAi = {
       headers: {
         'x-api-key': key,
         'anthropic-version': '2023-06-01',
-        'content-type': 'application/json',
+        'Content-Type': 'application/json',
       },
       body: JSON.stringify({
         model,
@@ -214,7 +217,9 @@ window.DFAi = {
     });
     if (!res.ok) throw new Error(`Anthropic error ${res.status}`);
     const data = await res.json();
-    return data.content[0].text;
+    const text = data.content?.[0]?.text;
+    if (!text) throw new Error('Anthropic não retornou conteúdo');
+    return text;
   },
 
   async callOpenAI(prompt, model = 'gpt-4o') {
@@ -231,23 +236,27 @@ window.DFAi = {
     });
     if (!res.ok) throw new Error(`OpenAI error ${res.status}`);
     const data = await res.json();
-    return data.choices[0].message.content;
+    const text = data.choices?.[0]?.message?.content;
+    if (!text) throw new Error('OpenAI não retornou conteúdo');
+    return text;
   },
 
   async callGemini(prompt, model = 'gemini-2.0-flash') {
     const key = this.getKey('gemini');
     if (!key) throw new Error('API key Gemini não configurada');
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
       }
     );
     if (!res.ok) throw new Error(`Gemini error ${res.status}`);
     const data = await res.json();
-    return data.candidates[0].content.parts[0].text;
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!text) throw new Error('Gemini não retornou conteúdo');
+    return text;
   },
 
   async callLLM(llmId, prompt) {
@@ -274,6 +283,7 @@ window.DFAi = {
 
   async pollFal(requestId) {
     const key = this.getKey('fal');
+    if (!key) throw new Error('API key fal.ai não configurada');
     const res = await fetch(`https://queue.fal.run/requests/${requestId}/status`, {
       headers: { Authorization: `Key ${key}` },
     });
@@ -283,6 +293,7 @@ window.DFAi = {
       const result = await fetch(`https://queue.fal.run/requests/${requestId}`, {
         headers: { Authorization: `Key ${key}` },
       });
+      if (!result.ok) throw new Error(`fal result error ${result.status}`);
       const rd = await result.json();
       return { done: true, url: rd.video?.url || rd.output?.video?.url };
     }
@@ -300,7 +311,9 @@ window.DFAi = {
     });
     if (!res.ok) throw new Error(`fal.ai image error ${res.status}`);
     const data = await res.json();
-    return data.images?.[0]?.url || data.image?.url;
+    const url = data.images?.[0]?.url || data.image?.url;
+    if (!url) throw new Error('fal.ai não retornou URL de imagem');
+    return url;
   },
 
   async generateImageDalle(prompt) {
@@ -331,10 +344,32 @@ window.DFAi = {
     return data.data[0].url;
   },
 
+  async generateImageImagen(prompt) {
+    const key = this.getKey('gemini');
+    if (!key) throw new Error('API key Gemini não configurada');
+    const res = await fetch(
+      'https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict',
+      {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          instances: [{ prompt }],
+          parameters: { sampleCount: 1 },
+        }),
+      }
+    );
+    if (!res.ok) throw new Error(`Imagen error ${res.status}`);
+    const data = await res.json();
+    const b64 = data.predictions?.[0]?.bytesBase64Encoded;
+    if (!b64) throw new Error('Imagen não retornou imagem');
+    return `data:image/png;base64,${b64}`;
+  },
+
   async generateThumbnail(provider, prompt) {
     if (provider === 'flux')     return this.generateImageFal('fal-ai/flux-pro/v1.1', prompt);
     if (provider === 'dalle')    return this.generateImageDalle(prompt);
     if (provider === 'ideogram') return this.generateImageIdeogram(prompt);
+    if (provider === 'imagen')   return this.generateImageImagen(prompt);
     if (provider === 'canvas')   return null; // handled by agent skill
     throw new Error(`Provedor de thumbnail desconhecido: ${provider}`);
   },
