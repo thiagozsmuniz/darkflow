@@ -399,7 +399,7 @@
       const truncated = topic.length > 60 ? topic.slice(0, 60) + '...' : topic;
       return `
 <div class="bc-preview-item">
-  <span class="bc-preview-icon">${niche.icon}</span>
+  <span class="bc-preview-icon">${escHtml(niche.icon)}</span>
   <span class="bc-preview-topic">${escHtml(truncated)}</span>
   <span class="bc-preview-meta">${escHtml(providerLabel)} · ${escHtml(voice.name)}</span>
   <button class="bc-preview-remove" data-remove="${idx}" title="Remover">✕</button>
