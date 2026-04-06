@@ -7,14 +7,15 @@
 
   /* ── Constantes ─────────────────────────────────────────── */
   const NICHES = [
-    { id: 'financas',    label: 'Finanças',     icon: '💰', color: '#facc15' },
-    { id: 'tecnologia',  label: 'Tecnologia',   icon: '💻', color: '#4ade80' },
-    { id: 'saude',       label: 'Saúde',         icon: '🏥', color: '#34d399' },
-    { id: 'educacao',    label: 'Educação',      icon: '📚', color: '#60a5fa' },
-    { id: 'lifestyle',   label: 'Lifestyle',    icon: '✨', color: '#a78bfa' },
-    { id: 'motivacional',label: 'Motivacional', icon: '💪', color: '#f97316' },
-    { id: 'culinaria',   label: 'Culinária',    icon: '🍕', color: '#fb7185' },
-    { id: 'noticias',    label: 'Notícias',     icon: '🌍', color: '#38bdf8' },
+    { id: 'financas',    label: 'Finanças',      icon: '💰', color: '#facc15' },
+    { id: 'tecnologia',  label: 'Tecnologia',    icon: '💻', color: '#4ade80' },
+    { id: 'saude',       label: 'Saúde',          icon: '🏥', color: '#34d399' },
+    { id: 'educacao',    label: 'Educação',       icon: '📚', color: '#60a5fa' },
+    { id: 'lifestyle',   label: 'Lifestyle',     icon: '✨', color: '#a78bfa' },
+    { id: 'motivacional',label: 'Motivacional',  icon: '💪', color: '#f97316' },
+    { id: 'culinaria',   label: 'Culinária',     icon: '🍕', color: '#fb7185' },
+    { id: 'noticias',    label: 'Notícias',      icon: '🌍', color: '#38bdf8' },
+    { id: 'custom',      label: 'Personalizado', icon: '✏️', color: '#94a3b8' },
   ];
 
   const VOICES = [
@@ -127,6 +128,7 @@ Comece hoje. Com o que você tem. Onde você está.`,
     step: 1,
     // Passo 1
     niche: null,
+    nicheCustomLabel: '',
     topic: '',
     // Passo 2 (IA & Produção — NOVO)
     aiVideoProvider: 'fal',
@@ -194,6 +196,7 @@ Comece hoje. Com o que você tem. Onde você está.`,
     ytSchedule: 'now',
     ytDate: '',
     ytTime: '10:00',
+    _editJobId: null,
   };
 
   let typewriterTimer = null;
@@ -303,6 +306,20 @@ Comece hoje. Com o que você tem. Onde você está.`,
         <span class="niche-label">${n.label}</span>
       </div>`).join('')}
   </div>
+
+  ${state.niche === 'custom' ? `
+  <div style="margin-top:12px;">
+    <label class="field-label">Nome do seu nicho</label>
+    <input
+      type="text"
+      id="niche-custom-input"
+      class="topic-input"
+      placeholder="Ex: Lo-fi, ASMR, Meditação, Unboxing..."
+      value="${state.nicheCustomLabel}"
+      maxlength="40"
+      style="margin-top:6px;"
+    />
+  </div>` : ''}
 
   <div class="topic-section">
     <label class="field-label">Tópico do Vídeo</label>
@@ -423,7 +440,9 @@ Comece hoje. Com o que você tem. Onde você está.`,
 
   /* ── Step 3: Roteiro ─────────────────────────────────── */
   function renderStep3() {
-    const nicheLabel = NICHES.find(n => n.id === state.niche)?.label || 'Geral';
+    const nicheLabel = state.niche === 'custom'
+      ? (state.nicheCustomLabel.trim() || 'Personalizado')
+      : (NICHES.find(n => n.id === state.niche)?.label || 'Geral');
     return `
 <div class="step-section">
   <div class="step-head">
@@ -947,6 +966,43 @@ Comece hoje. Com o que você tem. Onde você está.`,
      INIT — Event Listeners
      ════════════════════════════════════════════════════════ */
   function init() {
+    // Check if we're editing an existing job
+    const editRaw = sessionStorage.getItem('df_edit_job');
+    if (editRaw) {
+      sessionStorage.removeItem('df_edit_job');
+      try {
+        const job = JSON.parse(editRaw);
+        // Map job fields back to state
+        state.niche        = job.niche        || state.niche;
+        state.topic        = job.topic        || state.topic;
+        state.script       = job.script       || state.script;
+        state.voice        = job.voice        || state.voice;
+        state.voiceSpeed   = job.voiceSpeed   ?? state.voiceSpeed;
+        state.voiceTone    = job.voiceTone    || state.voiceTone;
+        state.bgPreset     = job.bgPreset     || state.bgPreset;
+        state.transition   = job.transition   || state.transition;
+        state.captions     = job.captions     ?? state.captions;
+        state.avatar       = job.avatar       ?? state.avatar;
+        state.platforms    = job.platforms    || state.platforms;
+        state.aiVideoProvider = job.aiVideoProvider || state.aiVideoProvider;
+        state.aiVideoModel    = job.aiVideoModel    || state.aiVideoModel;
+        state.aiThumbProvider = job.aiThumbProvider || state.aiThumbProvider;
+        state.aiSeoLLM        = job.aiSeoLLM        || state.aiSeoLLM;
+        state.ytTitle      = job.ytTitle      || state.ytTitle;
+        state.ytDesc       = job.ytDesc       || state.ytDesc;
+        state.ytTags       = job.ytTags       || state.ytTags;
+        state.ytVisibility = job.ytVisibility || state.ytVisibility;
+        state.thumbPrompt  = job.thumbPrompt  || state.thumbPrompt;
+        state.thumbUrl     = job.thumbUrl     || state.thumbUrl;
+        state.seoTitle     = job.ytTitle      || state.seoTitle;
+        state.step = 1; // Start at step 1 regardless
+        // Store original job id so submitToQueue can UPDATE instead of INSERT
+        state._editJobId = job.id;
+      } catch (err) {
+        console.warn('df_edit_job parse error', err);
+      }
+    }
+
     const content = document.getElementById('wizard-content');
     if (!content) return;
 
@@ -1098,6 +1154,9 @@ Comece hoje. Com o que você tem. Onde você está.`,
       state.topic = e.target.value;
       refreshCount();
     }
+    if (e.target.id === 'niche-custom-input') {
+      state.nicheCustomLabel = e.target.value;
+    }
     if (e.target.id === 'script-ta') state.script = e.target.value;
     if (e.target.id === 'voice-speed') {
       state.voiceSpeed = e.target.value / 100;
@@ -1220,6 +1279,7 @@ Comece hoje. Com o que você tem. Onde você está.`,
 
   function validateStep() {
     if (state.step === 1 && !state.niche) { window.toast('Selecione um nicho!', 'warning'); return false; }
+    if (state.step === 1 && state.niche === 'custom' && !state.nicheCustomLabel.trim()) { window.toast('Informe o nome do seu nicho!', 'warning'); return false; }
     if (state.step === 1 && !state.topic.trim()) { window.toast('Informe o tópico!', 'warning'); return false; }
     if (state.step === 3 && !state.scriptGenerated) { window.toast('Gere o roteiro antes de continuar!', 'warning'); return false; }
     return true;
@@ -1243,8 +1303,14 @@ Comece hoje. Com o que você tem. Onde você está.`,
     }
   }
 
+  /* ── Helper: retorna o label legível do nicho atual ─── */
+  function getNicheLabel() {
+    if (state.niche === 'custom') return state.nicheCustomLabel.trim() || 'Personalizado';
+    return NICHES.find(n => n.id === state.niche)?.label || state.niche;
+  }
+
   /* ── Geração de Script (typewriter) ─────────────────── */
-  function generateScript() {
+  async function generateScript() {
     const box = document.getElementById('script-box');
     if (!box) return;
 
@@ -1265,9 +1331,8 @@ Comece hoje. Com o que você tem. Onde você está.`,
       if (gt && phases[pi]) gt.textContent = phases[pi];
     }, 600);
 
-    setTimeout(() => {
+    const finishScript = (scriptText) => {
       clearInterval(phaseTimer);
-      const scriptText = SCRIPTS[state.niche] || SCRIPTS['financas'];
       state.script = scriptText;
       state.scriptGenerated = true;
 
@@ -1303,7 +1368,42 @@ Comece hoje. Com o que você tem. Onde você está.`,
         }
       }
       type();
-    }, 3000);
+    };
+
+    // Nicho personalizado → chama LLM real; nichos predefinidos → script mock
+    if (state.niche === 'custom') {
+      const nicheLabel = getNicheLabel();
+      const key = window.DFAi.getKey(state.aiSeoLLM);
+      if (!key) {
+        clearInterval(phaseTimer);
+        if (btn) { btn.disabled = false; btn.innerHTML = `✦ Gerar Roteiro`; }
+        box.innerHTML = '';
+        window.toast('Configure a API key do LLM em Configurações para gerar roteiros personalizados', 'warning');
+        return;
+      }
+      try {
+        const gt = document.getElementById('gen-text');
+        if (gt) gt.textContent = 'Chamando IA...';
+        const scriptText = await window.DFAi.callLLM(
+          state.aiSeoLLM,
+          `Crie um roteiro completo para um vídeo do YouTube no nicho de "${nicheLabel}" sobre o tópico: "${state.topic}".
+O roteiro deve ter: título chamativo, introdução com gancho, 3-5 seções com conteúdo relevante, e conclusão com CTA.
+Escreva em português do Brasil, tom envolvente, aproximadamente 300-400 palavras.
+Retorne apenas o roteiro, sem explicações adicionais.`
+        );
+        finishScript(scriptText);
+      } catch (e) {
+        clearInterval(phaseTimer);
+        if (btn) { btn.disabled = false; btn.innerHTML = `✦ Gerar Roteiro`; }
+        box.innerHTML = '';
+        window.toast('Erro ao gerar roteiro: ' + e.message, 'error');
+      }
+    } else {
+      setTimeout(() => {
+        const scriptText = SCRIPTS[state.niche] || SCRIPTS['financas'];
+        finishScript(scriptText);
+      }, 3000);
+    }
   }
 
   async function generateHook() {
@@ -1312,7 +1412,7 @@ Comece hoje. Com o que você tem. Onde você está.`,
     try {
       const hook = await window.DFAi.callLLM(
         state.aiSeoLLM,
-        `Crie uma abertura de gancho (hook) impactante para um vídeo sobre: "${state.topic}" no nicho de ${state.niche}. Máximo 3 frases. Retorne apenas o texto do hook, sem explicações.`
+        `Crie uma abertura de gancho (hook) impactante para um vídeo sobre: "${state.topic}" no nicho de ${getNicheLabel()}. Máximo 3 frases. Retorne apenas o texto do hook, sem explicações.`
       );
       const ta = document.getElementById('script-ta');
       if (ta) {
@@ -1545,7 +1645,7 @@ ${state.script}`;
     try {
       const raw = await window.DFAi.callLLM(
         state.aiSeoLLM,
-        `Sugira 5 tópicos de vídeo para YouTube no nicho "${state.niche}" que estão em alta em 2026. Foco em alto volume de busca e baixa concorrência. Retorne APENAS um JSON: {"topics": ["tópico 1", "tópico 2", ...]}`
+        `Sugira 5 tópicos de vídeo para YouTube no nicho "${getNicheLabel()}" que estão em alta em 2026. Foco em alto volume de busca e baixa concorrência. Retorne APENAS um JSON: {"topics": ["tópico 1", "tópico 2", ...]}`
       );
       const match = raw.match(/\{[\s\S]*\}/);
       if (!match) throw new Error('JSON não encontrado');
@@ -1623,6 +1723,20 @@ ${state.script}`;
     };
 
     const queue = JSON.parse(localStorage.getItem('df_queue') || '[]');
+    // If editing an existing job, replace it instead of appending
+    if (state._editJobId) {
+      const idx = queue.findIndex(q => q.id === state._editJobId);
+      if (idx !== -1) {
+        job.id = state._editJobId;       // preserve original id
+        queue[idx] = job;
+        state._editJobId = null;
+        localStorage.setItem('df_queue', JSON.stringify(queue));
+        window.updateQueueBadge?.(queue.length);
+        window.toast('Vídeo atualizado na fila!', 'success');
+        window.Router?.navigate('queue');
+        return;
+      }
+    }
     queue.push(job);
     localStorage.setItem('df_queue', JSON.stringify(queue));
     window.updateQueueBadge(queue.length);
