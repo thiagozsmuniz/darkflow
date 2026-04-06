@@ -974,6 +974,7 @@ Comece hoje. Com o que você tem. Onde você está.`,
         const job = JSON.parse(editRaw);
         // Map job fields back to state
         state.niche        = job.niche        || state.niche;
+        state.nicheCustomLabel = job.nicheCustomLabel || state.nicheCustomLabel;
         state.topic        = job.topic        || state.topic;
         state.script       = job.script       || state.script;
         state.voice        = job.voice        || state.voice;
@@ -1670,11 +1671,15 @@ ${state.script}`;
       window.toast('Complete os passos obrigatórios: nicho, tópico e roteiro', 'warning');
       return;
     }
+    const existingCreatedAt = state._editJobId
+      ? (JSON.parse(localStorage.getItem('df_queue') || '[]').find(q => q.id === state._editJobId)?.createdAt || null)
+      : null;
     const job = {
       id: Date.now(),
       status: 'queued',
-      createdAt: new Date().toISOString(),
+      createdAt: existingCreatedAt || new Date().toISOString(),
       niche:    state.niche,
+      nicheCustomLabel: state.nicheCustomLabel || '',
       topic:    state.topic,
       script:   state.script,
       aiVideoProvider: state.aiVideoProvider,
@@ -1693,6 +1698,7 @@ ${state.script}`;
       avatar:    state.avatar,
       platforms: state.platforms,
       seoScore:  calcSeoScore(),
+      seoTitle:  state.seoTitle || '',
       geoEngines:  state.geoEngines,
       geoEntities: state.geoEntities,
       geoQA:       state.geoQA,
