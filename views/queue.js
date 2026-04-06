@@ -27,7 +27,7 @@
 
   function saveJobs() {
     localStorage.setItem('df_queue', JSON.stringify(state.jobs));
-    window.updateQueueBadge(state.jobs.length);
+    window.updateQueueBadge?.(state.jobs.length);
   }
 
   /* ── Mapa de nicho → emoji ───────────────────────────── */
@@ -230,8 +230,13 @@
   function _bindEvents() {
     const view = document.getElementById('queue-view');
     if (!view) return;
-
     view.addEventListener('click', _onClick);
+    _bindSearch();
+    document.removeEventListener('click', _closeDropdowns);
+    document.addEventListener('click', _closeDropdowns);
+  }
+
+  function _bindSearch() {
     const searchEl = document.getElementById('queue-search');
     if (searchEl) {
       searchEl.addEventListener('input', e => {
@@ -239,7 +244,6 @@
         _renderJobs();
       });
     }
-    document.addEventListener('click', _closeDropdowns);
   }
 
   function _unbindEvents() {
@@ -259,7 +263,7 @@
     }
     // Tab
     const tab = e.target.closest('[data-tab]');
-    if (tab) { state.filter = tab.dataset.tab; _renderToolbar(); _renderJobs(); return; }
+    if (tab) { state.filter = tab.dataset.tab; _renderToolbar(); _bindSearch(); _renderJobs(); return; }
 
     // Toggle expand
     const toggle = e.target.closest('[data-toggle]');
@@ -301,11 +305,11 @@
   }
 
   function _toggleStatusDropdown(id, btn) {
-    // Close all others
-    document.querySelectorAll('.queue-status-dropdown').forEach(d => { d.style.display = 'none'; });
     const dd = document.getElementById(`queue-sd-${id}`);
     if (!dd) return;
-    if (dd.style.display === 'block') { dd.style.display = 'none'; return; }
+    const isOpen = dd.style.display === 'block';
+    document.querySelectorAll('.queue-status-dropdown').forEach(d => { d.style.display = 'none'; });
+    if (isOpen) return;
     const job = state.jobs.find(j => j.id === id);
     dd.innerHTML = Object.entries(STATUS).map(([key, s]) => {
       const current = job?.status === key ? ' queue-sd-item--active' : '';
