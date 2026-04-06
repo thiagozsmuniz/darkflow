@@ -23,11 +23,17 @@
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#x27;');
   }
 
   function loadChannels() {
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let stored = [];
+    try {
+      stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    } catch (e) {
+      stored = [];
+    }
     if (stored.length === 0) {
       // Seed from DFData so wizard dropdown keeps working
       state.channels = (window.DFData?.channels || []).map(c => ({
@@ -284,6 +290,8 @@
 
   /* ── Modal add/edit ──────────────────────────────────── */
   function _openModal(mode, id) {
+    // Prevent stacking modals
+    if (document.getElementById('ch-modal-overlay')) return;
     state.modalMode = mode;
     state.editId    = id || null;
 
