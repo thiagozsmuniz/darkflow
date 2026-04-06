@@ -994,7 +994,7 @@ Comece hoje. Com o que você tem. Onde você está.`,
         state.ytVisibility = job.ytVisibility || state.ytVisibility;
         state.thumbPrompt  = job.thumbPrompt  || state.thumbPrompt;
         state.thumbUrl     = job.thumbUrl     || state.thumbUrl;
-        state.seoTitle     = job.ytTitle      || state.seoTitle;
+        state.seoTitle     = job.seoTitle      || state.seoTitle;
         state.step = 1; // Start at step 1 regardless
         // Store original job id so submitToQueue can UPDATE instead of INSERT
         state._editJobId = job.id;
