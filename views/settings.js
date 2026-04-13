@@ -257,6 +257,115 @@
     if (panel) panel.innerHTML = renderYoutube();
   }
 
+  function _generateVerifier() {
+    const arr = new Uint8Array(64);
+    crypto.getRandomValues(arr);
+    return btoa(String.fromCharCode(...arr))
+      .replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+  }
+
+  async function _generateChallenge(verifier) {
+    const enc    = new TextEncoder().encode(verifier);
+    const digest = await crypto.subtle.digest('SHA-256', enc);
+    return btoa(String.fromCharCode(...new Uint8Array(digest)))
+      .replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+  }
+
+  function _onOAuthMessage(event) {
+    if (!event.data || event.data.type !== 'yt_oauth_code') return;
+    window.removeEventListener('message', _onOAuthMessage);
+    if (ytPopup) { ytPopup.close(); ytPopup = null; }
+    _exchangeCode(event.data.code);
+  }
+
+  async function _exchangeCode(code) {
+    const clientId     = localStorage.getItem('df_yt_client_id')     || '';
+    const clientSecret = localStorage.getItem('df_yt_client_secret') || '';
+    const verifier     = sessionStorage.getItem('df_yt_pkce_verifier') || '';
+    sessionStorage.removeItem('df_yt_pkce_verifier');
+
+    try {
+      const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          code,
+          client_id:     clientId,
+          client_secret: clientSecret,
+          redirect_uri:  YT_REDIRECT_URI,
+          grant_type:    'authorization_code',
+          code_verifier: verifier,
+        }).toString(),
+      });
+      if (!tokenRes.ok) {
+        const err = await tokenRes.json().catch(() => ({}));
+        throw new Error(err.error_description || ('Token exchange: ' + tokenRes.status));
+      }
+      const { access_token, refresh_token, expires_in } = await tokenRes.json();
+
+      const chanRes = await fetch(
+        'https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true',
+        { headers: { Authorization: 'Bearer ' + access_token } }
+      );
+      if (!chanRes.ok) throw new Error('Channel fetch: ' + chanRes.status);
+      const chanData = await chanRes.json();
+      const ch = chanData.items && chanData.items[0];
+      if (!ch) throw new Error('Nenhum canal encontrado nesta conta');
+
+      const conn = {
+        id:               ch.id,
+        channelTitle:     ch.snippet.title,
+        channelThumbnail: (ch.snippet.thumbnails.default || {}).url || '',
+        accessToken:      access_token,
+        refreshToken:     refresh_token,
+        expiresAt:        Date.now() + expires_in * 1000,
+      };
+
+      const connections = getConnections();
+      const idx = connections.findIndex(c => c.id === conn.id);
+      if (idx >= 0) connections[idx] = conn;
+      else connections.push(conn);
+      localStorage.setItem('df_yt_connections', JSON.stringify(connections));
+
+      const panel = document.getElementById('settings-panel');
+      if (panel) panel.innerHTML = renderYoutube();
+      window.toast('Canal conectado com sucesso', 'success');
+    } catch (e) {
+      window.toast('Erro ao conectar: ' + e.message, 'error');
+    }
+  }
+
+  async function connectYoutube() {
+    const clientId     = localStorage.getItem('df_yt_client_id')     || '';
+    const clientSecret = localStorage.getItem('df_yt_client_secret') || '';
+    if (!clientId || !clientSecret) {
+      window.toast('Salve as credenciais antes de conectar', 'warning');
+      return;
+    }
+
+    const verifier  = _generateVerifier();
+    const challenge = await _generateChallenge(verifier);
+    sessionStorage.setItem('df_yt_pkce_verifier', verifier);
+
+    const params = new URLSearchParams({
+      client_id:             clientId,
+      redirect_uri:          YT_REDIRECT_URI,
+      response_type:         'code',
+      scope:                 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly',
+      code_challenge:        challenge,
+      code_challenge_method: 'S256',
+      access_type:           'offline',
+      prompt:                'consent',
+    });
+
+    ytPopup = window.open(
+      'https://accounts.google.com/o/oauth2/v2/auth?' + params.toString(),
+      'yt_oauth',
+      'width=500,height=650,noopener=no'
+    );
+    window.addEventListener('message', _onOAuthMessage);
+  }
+
   function renderYoutube() {
     const clientId     = localStorage.getItem('df_yt_client_id')     || '';
     const clientSecret = localStorage.getItem('df_yt_client_secret') || '';
