@@ -451,6 +451,14 @@ ${rows}`;
   }
 
   /* ── Events ──────────────────────────────────────────── */
+  function _onChannelChange() {
+    const sel = document.getElementById('an-sel-channel');
+    if (!sel) return;
+    state.channel = sel.value === 'all' ? 'all' : Number(sel.value);
+    _renderChannels();
+    _renderVideos();
+  }
+
   function _bindEvents() {
     const view = document.getElementById('an-view');
     if (!view) return;
@@ -458,11 +466,8 @@ ${rows}`;
 
     const sel = document.getElementById('an-sel-channel');
     if (sel) {
-      sel.addEventListener('change', () => {
-        state.channel = sel.value === 'all' ? 'all' : Number(sel.value);
-        _renderChannels();
-        _renderVideos();
-      });
+      sel.removeEventListener('change', _onChannelChange);
+      sel.addEventListener('change', _onChannelChange);
     }
   }
 
