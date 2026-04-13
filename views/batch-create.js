@@ -25,6 +25,8 @@
     { id: 'marcos',  name: 'Marcos',  style: 'Energético'   },
   ];
 
+  const GENERATE_LABEL = '✨ Gerar com IA';
+
   const PROVIDER_DEFAULT_MODELS = {
     fal:    'fal-ai/kling-video/v1.6/pro/text-to-video',
     runway: 'gen3a_turbo',
@@ -262,6 +264,10 @@
 
   /* ── Init ────────────────────────────────────────────── */
   function init() {
+    // Reset per-navigation state (IIFE-level state persists across route changes)
+    state.preview     = [];
+    state.showPreview = false;
+    state.generating  = false;
     _renderSelects();
     _bindEvents();
   }
@@ -273,7 +279,9 @@
 
     const channels = _loadChannels();
     const firstChannel = channels[0] || null;
-    if (state.channel === null && firstChannel) state.channel = firstChannel.id;
+    // Validate that the remembered channel still exists; fall back to first if not
+    const channelExists = channels.some(c => c.id === state.channel);
+    if (!channelExists) state.channel = firstChannel ? firstChannel.id : null;
 
     const providers = (window.DFData?.aiVideoProviders || [
       { id: 'fal',    label: 'fal.ai'  },
@@ -368,7 +376,7 @@
       window.toast('Erro ao gerar tópicos. Tente novamente.', 'error');
     } finally {
       state.generating = false;
-      if (btn) { btn.disabled = false; btn.textContent = '✨ Gerar com IA'; }
+      if (btn) { btn.disabled = false; btn.textContent = GENERATE_LABEL; }
       if (ta)  ta.readOnly = false;
     }
   }
@@ -428,7 +436,7 @@
     }
 
     const jobs = state.preview.map((topicText, index) => ({
-      id:               Date.now() + index,
+      id:               Date.now() + index * 1000,
       status:           'queued',
       createdAt:        new Date().toISOString(),
       niche:            state.niche,
@@ -520,7 +528,8 @@
       });
     });
 
-    // Close dropdown on outside click
+    // Close dropdown on outside click — remove before re-adding to avoid stacking
+    document.removeEventListener('click', _closeGenDropdown);
     document.addEventListener('click', _closeGenDropdown);
   }
 
