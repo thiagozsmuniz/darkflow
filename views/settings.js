@@ -39,7 +39,8 @@
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#x27;');
   }
 
   /* ── CSS ──────────────────────────────────────────── */
@@ -323,7 +324,7 @@
         channelThumbnail: (ch.snippet.thumbnails.default || {}).url || '',
         accessToken:      access_token,
         refreshToken:     refresh_token || (existing && existing.refreshToken) || '',
-        expiresAt:        Date.now() + expires_in * 1000,
+        expiresAt:        Date.now() + (expires_in || 3600) * 1000,
       };
 
       if (idx >= 0) connections[idx] = conn;
@@ -343,6 +344,10 @@
     const clientSecret = localStorage.getItem('df_yt_client_secret') || '';
     if (!clientId || !clientSecret) {
       window.toast('Salve as credenciais antes de conectar', 'warning');
+      return;
+    }
+    if (YT_REDIRECT_URI.includes('SEU_USUARIO')) {
+      window.toast('Configure YT_REDIRECT_URI em views/settings.js antes de conectar', 'warning');
       return;
     }
 
@@ -444,7 +449,7 @@
   <span class="yt-conn-name">${escHtml(c.channelTitle)}</span>
   <span class="${isOk ? 'yt-conn-status-ok' : 'yt-conn-status-exp'}">${isOk ? '● Conectado' : '⚠ Expirado'}</span>
   <button class="btn-sm btn-ghost"
-          onclick="window.Views.settings._disconnectYoutube('${escHtml(c.id).replace(/'/g, '&#39;')}')">✕</button>
+          onclick="window.Views.settings._disconnectYoutube('${escHtml(c.id)}')">✕</button>
 </div>`;
         }).join('')
       : '<p style="font-size:12px;color:#475569;margin:8px 0 0;">Nenhum canal conectado.</p>';
