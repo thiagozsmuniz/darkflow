@@ -272,6 +272,7 @@
   }
 
   function _onOAuthMessage(event) {
+    if (event.origin !== new URL(YT_REDIRECT_URI).origin) return;
     if (!event.data || event.data.type !== 'yt_oauth_code') return;
     window.removeEventListener('message', _onOAuthMessage);
     if (ytPopup) { ytPopup.close(); ytPopup = null; }
@@ -312,17 +313,19 @@
       const ch = chanData.items && chanData.items[0];
       if (!ch) throw new Error('Nenhum canal encontrado nesta conta');
 
+      const connections = getConnections();
+      const idx = connections.findIndex(c => c.id === ch.id);
+      const existing = idx >= 0 ? connections[idx] : null;
+
       const conn = {
         id:               ch.id,
         channelTitle:     ch.snippet.title,
         channelThumbnail: (ch.snippet.thumbnails.default || {}).url || '',
         accessToken:      access_token,
-        refreshToken:     refresh_token,
+        refreshToken:     refresh_token || (existing && existing.refreshToken) || '',
         expiresAt:        Date.now() + expires_in * 1000,
       };
 
-      const connections = getConnections();
-      const idx = connections.findIndex(c => c.id === conn.id);
       if (idx >= 0) connections[idx] = conn;
       else connections.push(conn);
       localStorage.setItem('df_yt_connections', JSON.stringify(connections));
@@ -342,6 +345,11 @@
       window.toast('Salve as credenciais antes de conectar', 'warning');
       return;
     }
+
+    // Cancel any previous flow
+    window.removeEventListener('message', _onOAuthMessage);
+    if (ytPopup && !ytPopup.closed) { ytPopup.close(); }
+    sessionStorage.removeItem('df_yt_pkce_verifier');
 
     const verifier  = _generateVerifier();
     const challenge = await _generateChallenge(verifier);
@@ -363,6 +371,11 @@
       'yt_oauth',
       'width=500,height=650,noopener=no'
     );
+    if (!ytPopup) {
+      sessionStorage.removeItem('df_yt_pkce_verifier');
+      window.toast('Popup bloqueado pelo navegador. Permita popups para este site.', 'warning');
+      return;
+    }
     window.addEventListener('message', _onOAuthMessage);
   }
 

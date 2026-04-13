@@ -9,7 +9,7 @@
   var params = new URLSearchParams(location.search);
   var code = params.get('code');
   if (code && window.opener) {
-    window.opener.postMessage({ type: 'yt_oauth_code', code: code }, '*');
+    window.opener.postMessage({ type: 'yt_oauth_code', code: code }, location.origin);
   }
   window.close();
 </script>
