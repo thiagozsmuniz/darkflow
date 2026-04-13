@@ -379,6 +379,48 @@
     window.addEventListener('message', _onOAuthMessage);
   }
 
+  function disconnect(channelId) {
+    const remaining = getConnections().filter(c => c.id !== channelId);
+    localStorage.setItem('df_yt_connections', JSON.stringify(remaining));
+    const panel = document.getElementById('settings-panel');
+    if (panel && activeSection === 'youtube') panel.innerHTML = renderYoutube();
+  }
+
+  async function getToken(channelId) {
+    const connections = getConnections();
+    const conn = connections.find(c => c.id === channelId);
+    if (!conn) throw new Error('Canal não conectado');
+
+    // Token ainda válido (margem de 5 min)
+    if (conn.expiresAt - Date.now() > 5 * 60 * 1000) return conn.accessToken;
+
+    // Refresh silencioso
+    const clientId     = localStorage.getItem('df_yt_client_id')     || '';
+    const clientSecret = localStorage.getItem('df_yt_client_secret') || '';
+    const res = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        grant_type:    'refresh_token',
+        refresh_token: conn.refreshToken,
+        client_id:     clientId,
+        client_secret: clientSecret,
+      }).toString(),
+    });
+    if (!res.ok) throw new Error('Token expirado. Reconecte o canal nas Configurações.');
+
+    const { access_token, expires_in } = await res.json();
+    conn.accessToken = access_token;
+    conn.expiresAt   = Date.now() + expires_in * 1000;
+
+    const updated = getConnections();
+    const idx = updated.findIndex(c => c.id === channelId);
+    if (idx >= 0) updated[idx] = conn;
+    localStorage.setItem('df_yt_connections', JSON.stringify(updated));
+
+    return access_token;
+  }
+
   function renderYoutube() {
     const clientId     = localStorage.getItem('df_yt_client_id')     || '';
     const clientSecret = localStorage.getItem('df_yt_client_secret') || '';
@@ -790,6 +832,13 @@ ${getStyles()}
     };
   }
 
+  /* ── Expõe DFYt (global para outras views) ────────── */
+  window.DFYt = {
+    getConnections,
+    getToken,
+    disconnect,
+  };
+
   /* ── Expõe ────────────────────────────────────────── */
   window.Views = window.Views || {};
   window.Views.settings = {
@@ -799,6 +848,8 @@ ${getStyles()}
     _setAccent: setAccent, _setFontSize: setFontSize,
     _toggleAnimations: toggleAnimations, _confirmReset: confirmReset,
     _saveYtCredentials: saveYtCredentials,
+    _connectYoutube:    connectYoutube,
+    _disconnectYoutube: disconnect,
   };
 
 })();
