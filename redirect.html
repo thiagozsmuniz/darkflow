@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Autorizando...</title></head>
+<body>
+<p style="font-family:sans-serif;color:#aaa;text-align:center;margin-top:40px">
+  Autorizando... pode fechar esta janela.
+</p>
+<script>
+  var params = new URLSearchParams(location.search);
+  var code = params.get('code');
+  if (code && window.opener) {
+    window.opener.postMessage({ type: 'yt_oauth_code', code: code }, '*');
+  }
+  window.close();
+</script>
+</body>
+</html>
