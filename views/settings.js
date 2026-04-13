@@ -5,7 +5,7 @@
 (function () {
 
   /* ── Estado local ─────────────────────────────────── */
-  let activeSection = 'api-keys'; // 'api-keys' | 'appearance' | 'about'
+  let activeSection = 'api-keys'; // 'api-keys' | 'youtube' | 'appearance' | 'about'
   let visibleKeys   = {};          // { [provider]: boolean }
   let ytPopup = null; // referência ao popup do OAuth do YouTube
 
