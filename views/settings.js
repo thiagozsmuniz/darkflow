@@ -232,6 +232,102 @@
     return key.slice(0, 8) + '•'.repeat(Math.min(key.length - 8, 32));
   }
 
+  /* ── YouTube helpers ──────────────────────────────── */
+  function getConnections() {
+    try {
+      return JSON.parse(localStorage.getItem('df_yt_connections') || '[]');
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveYtCredentials() {
+    const idEl  = document.getElementById('yt-client-id');
+    const secEl = document.getElementById('yt-client-secret');
+    const clientId     = idEl  ? idEl.value.trim()  : '';
+    const clientSecret = secEl ? secEl.value.trim() : '';
+    if (!clientId || !clientSecret) {
+      window.toast('Preencha Client ID e Client Secret', 'warning');
+      return;
+    }
+    localStorage.setItem('df_yt_client_id',     clientId);
+    localStorage.setItem('df_yt_client_secret', clientSecret);
+    window.toast('Credenciais salvas', 'success');
+    const panel = document.getElementById('settings-panel');
+    if (panel) panel.innerHTML = renderYoutube();
+  }
+
+  function renderYoutube() {
+    const clientId     = localStorage.getItem('df_yt_client_id')     || '';
+    const clientSecret = localStorage.getItem('df_yt_client_secret') || '';
+    const hasCredentials = !!(clientId && clientSecret);
+    const connections  = getConnections();
+    const now          = Date.now();
+
+    const connRows = connections.length
+      ? connections.map(c => {
+          const isOk      = c.expiresAt > now;
+          const avatarHtml = c.channelThumbnail
+            ? `<img class="yt-conn-avatar" src="${escHtml(c.channelThumbnail)}" alt="">`
+            : `<div class="yt-conn-avatar-placeholder">${escHtml(c.channelTitle.charAt(0).toUpperCase())}</div>`;
+          return `
+<div class="yt-connection-row">
+  ${avatarHtml}
+  <span class="yt-conn-name">${escHtml(c.channelTitle)}</span>
+  <span class="${isOk ? 'yt-conn-status-ok' : 'yt-conn-status-exp'}">${isOk ? '● Conectado' : '⚠ Expirado'}</span>
+  <button class="btn-sm btn-ghost"
+          onclick="window.Views.settings._disconnectYoutube('${escHtml(c.id)}')">✕</button>
+</div>`;
+        }).join('')
+      : '<p style="font-size:12px;color:#475569;margin:8px 0 0;">Nenhum canal conectado.</p>';
+
+    return `
+<div id="youtube-panel">
+  <p class="settings-section-title">YouTube</p>
+  <p class="settings-section-sub">Conecte suas contas do YouTube para publicar vídeos diretamente da fila.</p>
+
+  <div class="provider-row" style="margin-bottom:16px;">
+    <p class="settings-section-title" style="font-size:13px;margin-bottom:4px;">Credenciais Google OAuth</p>
+    <p class="settings-section-sub" style="margin-bottom:12px;">
+      Necessário para conectar canais YouTube.
+      Crie um projeto no Google Cloud Console, ative a YouTube Data API v3
+      e gere credenciais do tipo <strong>Aplicativo da Web</strong>.
+      Registre <code style="font-size:11px;color:#94a3b8;">${escHtml(YT_REDIRECT_URI)}</code>
+      como URI de redirecionamento autorizada.
+    </p>
+    <div style="margin-bottom:10px;">
+      <div class="pref-label">Client ID</div>
+      <input class="provider-input" type="text" id="yt-client-id"
+             placeholder="Cole o Client ID…" value="${escHtml(clientId)}"
+             style="width:100%;box-sizing:border-box;"/>
+    </div>
+    <div style="margin-bottom:12px;">
+      <div class="pref-label">Client Secret</div>
+      <input class="provider-input" type="password" id="yt-client-secret"
+             placeholder="Client Secret…" value="${escHtml(clientSecret)}"
+             style="width:100%;box-sizing:border-box;"/>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button class="btn-sm btn-warning"
+              onclick="window.Views.settings._saveYtCredentials()">Salvar</button>
+      <a href="https://console.cloud.google.com/apis/credentials"
+         target="_blank" rel="noopener"
+         class="btn-sm btn-ghost" style="text-decoration:none;">Como obter ↗</a>
+    </div>
+  </div>
+
+  <div class="provider-row">
+    <p class="settings-section-title" style="font-size:13px;margin-bottom:12px;">Canais Conectados</p>
+    <div style="margin-bottom:12px;">
+      <button class="btn-sm btn-success"
+              ${hasCredentials ? '' : 'disabled title="Salve as credenciais primeiro"'}
+              onclick="window.Views.settings._connectYoutube()">▶ Conectar canal</button>
+    </div>
+    ${connRows}
+  </div>
+</div>`;
+  }
+
   function renderApiKeys() {
     const rows = PROVIDERS.map(p => {
       const key = window.DFAi.getKey(p.id);
@@ -580,6 +676,7 @@ ${getStyles()}
     _removeKey: removeKey, _testKey: testKey,
     _setAccent: setAccent, _setFontSize: setFontSize,
     _toggleAnimations: toggleAnimations, _confirmReset: confirmReset,
+    _saveYtCredentials: saveYtCredentials,
   };
 
 })();
