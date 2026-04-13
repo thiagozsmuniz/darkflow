@@ -269,14 +269,14 @@
           const isOk      = c.expiresAt > now;
           const avatarHtml = c.channelThumbnail
             ? `<img class="yt-conn-avatar" src="${escHtml(c.channelThumbnail)}" alt="">`
-            : `<div class="yt-conn-avatar-placeholder">${escHtml(c.channelTitle.charAt(0).toUpperCase())}</div>`;
+            : `<div class="yt-conn-avatar-placeholder">${escHtml((c.channelTitle || '?').charAt(0).toUpperCase())}</div>`;
           return `
 <div class="yt-connection-row">
   ${avatarHtml}
   <span class="yt-conn-name">${escHtml(c.channelTitle)}</span>
   <span class="${isOk ? 'yt-conn-status-ok' : 'yt-conn-status-exp'}">${isOk ? '● Conectado' : '⚠ Expirado'}</span>
   <button class="btn-sm btn-ghost"
-          onclick="window.Views.settings._disconnectYoutube('${escHtml(c.id)}')">✕</button>
+          onclick="window.Views.settings._disconnectYoutube('${escHtml(c.id).replace(/'/g, '&#39;')}')">✕</button>
 </div>`;
         }).join('')
       : '<p style="font-size:12px;color:#475569;margin:8px 0 0;">Nenhum canal conectado.</p>';
