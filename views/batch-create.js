@@ -85,7 +85,6 @@
   display: grid; grid-template-columns: 1fr 1fr;
   gap: 16px;
 }
-.bc-field {}
 .bc-label {
   display: block; font-size: 11px; font-weight: 600;
   color: #475569; letter-spacing: .05em; margin-bottom: 6px;
