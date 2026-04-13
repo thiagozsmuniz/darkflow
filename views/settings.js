@@ -12,7 +12,7 @@
   /* ── YouTube OAuth ────────────────────────────────– */
   // ⚠ Edite YT_REDIRECT_URI com seu usuário GitHub e registre
   // a mesma URL em Google Cloud Console > Credenciais > URIs de redirecionamento autorizados
-  const YT_REDIRECT_URI = 'https://thiagozsmuniz.github.io/darflow/redirect.html';
+  const YT_REDIRECT_URI = 'https://thiagozsmuniz.github.io/darkflow/redirect.html';
 
   /* ── Providers de API Key ─────────────────────────── */
   const PROVIDERS = [
