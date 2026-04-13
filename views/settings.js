@@ -395,6 +395,9 @@
     if (conn.expiresAt - Date.now() > 5 * 60 * 1000) return conn.accessToken;
 
     // Refresh silencioso
+    if (!conn.refreshToken) {
+      throw new Error('Canal sem refresh token. Reconecte o canal nas Configurações.');
+    }
     const clientId     = localStorage.getItem('df_yt_client_id')     || '';
     const clientSecret = localStorage.getItem('df_yt_client_secret') || '';
     const res = await fetch('https://oauth2.googleapis.com/token', {
@@ -410,8 +413,9 @@
     if (!res.ok) throw new Error('Token expirado. Reconecte o canal nas Configurações.');
 
     const { access_token, expires_in } = await res.json();
+    if (!access_token) throw new Error('Token expirado. Reconecte o canal nas Configurações.');
     conn.accessToken = access_token;
-    conn.expiresAt   = Date.now() + expires_in * 1000;
+    conn.expiresAt   = Date.now() + (expires_in || 3600) * 1000;
 
     const updated = getConnections();
     const idx = updated.findIndex(c => c.id === channelId);
